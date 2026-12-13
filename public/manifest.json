@@ -1,0 +1,17 @@
+{
+  "name": "JV Housing Project",
+  "short_name": "JV Housing",
+  "description": "Joint venture housing project management portal",
+  "start_url": "/en",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

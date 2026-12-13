@@ -1,0 +1,76 @@
+{
+  "app": {
+    "name": "জেভি হাউজিং",
+    "project": "গ্রিন ভ্যালি হাউজিং",
+    "demo": "ডেমোনস্ট্রেশন তথ্য"
+  },
+  "nav": {
+    "dashboard": "ড্যাশবোর্ড",
+    "contributions": "আমার চাঁদা",
+    "depositHistory": "জমার ইতিহাস",
+    "financials": "আর্থিক সারসংক্ষেপ",
+    "milestones": "মাইলফলক",
+    "gallery": "নির্মাণ গ্যালারি",
+    "announcements": "ঘোষণা",
+    "meetings": "মিটিং",
+    "notifications": "বিজ্ঞপ্তি",
+    "profile": "আমার প্রোফাইল",
+    "members": "সদস্য",
+    "purposes": "চাঁদার উদ্দেশ্য",
+    "requirements": "চাহিদা",
+    "deposits": "জমা",
+    "transactions": "লেনদেন",
+    "approvals": "অনুমোদন",
+    "reports": "প্রতিবেদন",
+    "documents": "নথি",
+    "audit": "অডিট ইতিহাস",
+    "settings": "প্রকল্প সেটিংস"
+  },
+  "common": {
+    "welcome": "আবার স্বাগতম",
+    "language": "ভাষা",
+    "login": "সাইন ইন",
+    "email": "ইমেইল ঠিকানা",
+    "password": "পাসওয়ার্ড",
+    "forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
+    "memberView": "সদস্য ডেমো",
+    "adminView": "অ্যাডমিন ডেমো",
+    "approved": "অনুমোদিত",
+    "pending": "অপেক্ষমাণ",
+    "total": "মোট",
+    "remaining": "বাকি",
+    "progress": "অগ্রগতি",
+    "viewAll": "সব দেখুন",
+    "view": "দেখুন",
+    "demoNotice": "শুধু প্রিভিউ — আসল আর্থিক তথ্য সংযুক্ত নয়"
+  },
+  "login": {
+    "eyebrow": "প্রকল্প সদস্য পোর্টাল",
+    "title": "আপনার প্রকল্পে সাইন ইন করুন",
+    "subtitle": "চাঁদা, নির্মাণের আপডেট এবং প্রকল্পের ঘোষণা দেখুন।"
+  },
+  "member": {
+    "title": "সদস্য ড্যাশবোর্ড",
+    "target": "মোট চাঁদার লক্ষ্য",
+    "deposits": "অনুমোদিত জমা",
+    "lowest": "অন্যান্য সদস্যের সর্বনিম্ন চাঁদা",
+    "projectBalance": "প্রকল্প ব্যালেন্স",
+    "projectProgress": "প্রকল্প অগ্রগতি",
+    "purposeProgress": "উদ্দেশ্যভিত্তিক অগ্রগতি",
+    "announcements": "সাম্প্রতিক ঘোষণা",
+    "milestones": "আসন্ন মাইলফলক"
+  },
+  "admin": {
+    "title": "অ্যাডমিনিস্ট্রেটর ড্যাশবোর্ড",
+    "members": "সক্রিয় সদস্য",
+    "deposits": "অনুমোদিত জমা",
+    "income": "অন্যান্য আয়",
+    "expenses": "মোট ব্যয়",
+    "balance": "নিট ব্যালেন্স",
+    "pending": "অপেক্ষমাণ অনুমোদন",
+    "collection": "আদায় সারসংক্ষেপ",
+    "transactions": "সাম্প্রতিক লেনদেন",
+    "activity": "সাম্প্রতিক কার্যক্রম",
+    "upcoming": "আসন্ন মাইলফলক"
+  }
+}

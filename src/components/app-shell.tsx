@@ -1,0 +1,146 @@
+"use client";
+
+import {
+  Bell,
+  Building2,
+  ChevronDown,
+  FileText,
+  Landmark,
+  LayoutDashboard,
+  Menu,
+  ReceiptText,
+  Settings,
+  ShieldCheck,
+  Users,
+  WalletCards,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { LanguageSwitcher } from "@/components/language-switcher";
+
+type AppShellProps = {
+  role: "member" | "admin";
+  children: React.ReactNode;
+};
+
+export function AppShell({ role, children }: AppShellProps) {
+  const t = useTranslations();
+  const isAdmin = role === "admin";
+
+  const memberItems = [
+    { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/member" },
+    { icon: WalletCards, label: t("nav.contributions"), href: "/member" },
+    { icon: ReceiptText, label: t("nav.depositHistory"), href: "/member" },
+    { icon: Landmark, label: t("nav.financials"), href: "/member" },
+    { icon: Building2, label: t("nav.milestones"), href: "/member" },
+    { icon: FileText, label: t("nav.announcements"), href: "/member" },
+  ];
+
+  const adminItems = [
+    { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/admin" },
+    { icon: Users, label: t("nav.members"), href: "/admin" },
+    { icon: WalletCards, label: t("nav.purposes"), href: "/admin" },
+    { icon: ReceiptText, label: t("nav.transactions"), href: "/admin" },
+    { icon: ShieldCheck, label: t("nav.approvals"), href: "/admin" },
+    { icon: Building2, label: t("nav.milestones"), href: "/admin" },
+    { icon: FileText, label: t("nav.reports"), href: "/admin" },
+  ];
+
+  const items = isAdmin ? adminItems : memberItems;
+
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      <Link href="/" className="flex h-[72px] items-center gap-3 border-b border-slate-200 px-5">
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-900 text-sm font-bold text-white">JV</div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-slate-950">{t("app.name")}</p>
+          <p className="truncate text-xs text-slate-500">{t("app.project")}</p>
+        </div>
+      </Link>
+      <nav className="flex-1 space-y-1 px-3 py-5">
+        {items.map((item, index) => (
+          <Link
+            key={`${item.label}-${index}`}
+            href={item.href}
+            className={`flex h-11 items-center gap-3 rounded-lg px-3 text-sm transition ${
+              index === 0 ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+            }`}
+          >
+            <item.icon className="h-[18px] w-[18px]" />
+            <span>{item.label}</span>
+          </Link>
+        ))}
+      </nav>
+      <div className="border-t border-slate-200 p-3">
+        <Link href="/member" className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">
+          <Settings className="h-[18px] w-[18px]" />
+          {t("nav.settings")}
+        </Link>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] border-r border-slate-200 bg-white md:block">
+        {sidebar}
+      </aside>
+
+      <div className="md:pl-[248px]">
+        <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <Sheet>
+              <SheetTrigger
+                render={
+                  <Button variant="ghost" size="icon" className="md:hidden">
+                    <Menu className="h-5 w-5" />
+                    <span className="sr-only">Menu</span>
+                  </Button>
+                }
+              />
+              <SheetContent side="left" className="w-[280px] p-0">
+                {sidebar}
+              </SheetContent>
+            </Sheet>
+            <div className="hidden sm:block">
+              <p className="text-sm font-semibold text-slate-950">
+                {t(isAdmin ? "admin.title" : "member.title")}
+              </p>
+              <p className="text-xs text-slate-500">{t("app.project")}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LanguageSwitcher />
+            <Button variant="ghost" size="icon" className="relative">
+              <Bell className="h-[19px] w-[19px]" />
+              <Badge className="absolute right-1 top-1 h-4 min-w-4 rounded-full px-1 text-[9px]">3</Badge>
+            </Button>
+            <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
+              <Avatar className="h-9 w-9">
+                <AvatarFallback className="bg-slate-900 text-xs text-white">{isAdmin ? "MA" : "MR"}</AvatarFallback>
+              </Avatar>
+              <div className="hidden lg:block">
+                <p className="text-sm font-medium">{isAdmin ? "Manager" : "Member 05"}</p>
+                <p className="text-xs text-slate-500">{isAdmin ? "Manager" : "Member"}</p>
+              </div>
+              <ChevronDown className="h-4 w-4 text-slate-400" />
+            </div>
+          </div>
+        </header>
+
+        <main className="p-4 sm:p-6 lg:p-8">
+          <div className="mb-5 flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50 px-4 py-2.5 text-xs text-blue-800">
+            <span>{t("common.demoNotice")}</span>
+            <Badge variant="outline" className="border-blue-200 bg-white text-blue-700">{t("app.demo")}</Badge>
+          </div>
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

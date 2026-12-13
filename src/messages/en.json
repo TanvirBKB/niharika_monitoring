@@ -1,0 +1,76 @@
+{
+  "app": {
+    "name": "JV Housing",
+    "project": "Green Valley Housing",
+    "demo": "Demonstration data"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "contributions": "My Contributions",
+    "depositHistory": "Deposit History",
+    "financials": "Financial Summary",
+    "milestones": "Milestones",
+    "gallery": "Construction Gallery",
+    "announcements": "Announcements",
+    "meetings": "Meetings",
+    "notifications": "Notifications",
+    "profile": "My Profile",
+    "members": "Members",
+    "purposes": "Contribution Purposes",
+    "requirements": "Requirements",
+    "deposits": "Deposits",
+    "transactions": "Transactions",
+    "approvals": "Approvals",
+    "reports": "Reports",
+    "documents": "Documents",
+    "audit": "Audit Logs",
+    "settings": "Project Settings"
+  },
+  "common": {
+    "welcome": "Welcome back",
+    "language": "Language",
+    "login": "Sign in",
+    "email": "Email address",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "memberView": "Member demo",
+    "adminView": "Admin demo",
+    "approved": "Approved",
+    "pending": "Pending",
+    "total": "Total",
+    "remaining": "Remaining",
+    "progress": "Progress",
+    "viewAll": "View all",
+    "view": "View",
+    "demoNotice": "Visual preview only — not connected to live financial records"
+  },
+  "login": {
+    "eyebrow": "Project member portal",
+    "title": "Sign in to your project",
+    "subtitle": "Manage contributions, construction updates and project announcements."
+  },
+  "member": {
+    "title": "Member Dashboard",
+    "target": "Contribution Target",
+    "deposits": "Approved Deposits",
+    "lowest": "Lowest other-member contribution",
+    "projectBalance": "Project Balance",
+    "projectProgress": "Project Progress",
+    "purposeProgress": "Purpose-wise progress",
+    "announcements": "Recent announcements",
+    "milestones": "Upcoming milestones"
+  },
+  "admin": {
+    "title": "Administrator Dashboard",
+    "members": "Active Members",
+    "deposits": "Approved Deposits",
+    "income": "Other Income",
+    "expenses": "Total Expenses",
+    "balance": "Net Balance",
+    "pending": "Pending Approvals",
+    "collection": "Collection Summary",
+    "transactions": "Recent Transactions",
+    "activity": "Recent Activity",
+    "upcoming": "Upcoming Milestones"
+  }
+}
