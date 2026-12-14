@@ -33,8 +33,6 @@
     "email": "ইমেইল ঠিকানা",
     "password": "পাসওয়ার্ড",
     "forgotPassword": "পাসওয়ার্ড ভুলে গেছেন?",
-    "memberView": "সদস্য ডেমো",
-    "adminView": "অ্যাডমিন ডেমো",
     "approved": "অনুমোদিত",
     "pending": "অপেক্ষমাণ",
     "total": "মোট",

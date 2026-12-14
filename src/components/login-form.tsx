@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useTranslations } from "next-intl";
 import { useLocale } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -53,7 +53,6 @@ export function LoginForm() {
     const role = memberships?.[0]?.role;
     const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
     router.replace(isAdministrator ? "/admin" : "/member", { locale });
-    // Authentication is intentionally not connected in Phase 1.
   }
 
   return (
@@ -85,20 +84,6 @@ export function LoginForm() {
       <Button className="h-11 w-full bg-slate-900 hover:bg-slate-800" type="submit">
         {t("common.login")}
       </Button>
-      <div className="grid grid-cols-2 gap-3 pt-2">
-        <Link
-          href="/member"
-          className="flex h-10 items-center justify-center rounded-lg border border-slate-200 text-sm font-medium hover:bg-slate-50"
-        >
-          {t("common.memberView")}
-        </Link>
-        <Link
-          href="/admin"
-          className="flex h-10 items-center justify-center rounded-lg border border-slate-200 text-sm font-medium hover:bg-slate-50"
-        >
-          {t("common.adminView")}
-        </Link>
-      </div>
     </form>
   );
 }

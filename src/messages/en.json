@@ -33,8 +33,6 @@
     "email": "Email address",
     "password": "Password",
     "forgotPassword": "Forgot password?",
-    "memberView": "Member demo",
-    "adminView": "Admin demo",
     "approved": "Approved",
     "pending": "Pending",
     "total": "Total",
