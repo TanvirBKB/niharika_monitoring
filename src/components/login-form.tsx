@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useTranslations } from "next-intl";
 import { useLocale } from "next-intl";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ export function LoginForm() {
   const router = useRouter();
   const [authError, setAuthError] = useState("");
   const [resetMessage, setResetMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const schema = z.object({
     email: z.string().email("Enter a valid email address"),
     password: z.string().min(6, "Password must be at least 6 characters"),
@@ -90,7 +92,24 @@ export function LoginForm() {
       </div>
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor="password">{t("common.password")}</label>
-        <Input id="password" type="password" autoComplete="current-password" {...form.register("password")} />
+        <div className="relative">
+          <Input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            className="h-11 pr-11"
+            {...form.register("password")}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((visible) => !visible)}
+            className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-950"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
         {form.formState.errors.password && (
           <p className="text-xs text-red-600">{form.formState.errors.password.message}</p>
         )}
