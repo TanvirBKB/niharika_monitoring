@@ -21,8 +21,7 @@ async function requireManager(supabase: Awaited<ReturnType<typeof createSupabase
     .from("user_roles")
     .select("project_id")
     .eq("user_id", userData.user.id)
-    .eq("role", "manager")
-    .limit(1);
+    .eq("role", "manager");
 
   return roles?.[0] ? { userId: userData.user.id, projectId: roles[0].project_id } : null;
 }

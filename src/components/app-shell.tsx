@@ -49,26 +49,12 @@ export function AppShell({ role, children }: AppShellProps) {
       const { data: userData } = await supabase.auth.getUser();
       if (!active || !userData.user) return;
 
-      const [{ data: profile }, { data: roleRows }] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("full_name")
-          .eq("id", userData.user.id)
-          .maybeSingle(),
-        supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", userData.user.id),
-      ]);
-
+      const response = await fetch("/api/account");
       if (!active) return;
+      const payload = response.ok ? await response.json() : null;
+      const resolvedRole = payload?.role as string | null;
 
-      const roles = roleRows?.map((row) => row.role) ?? [];
-      const resolvedRole = ["manager", "treasurer", "project_administrator", "member"].find((item) =>
-        roles.includes(item),
-      );
-
-      setAccountName(profile?.full_name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
+      setAccountName(payload?.name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
       setAccountRole(
         resolvedRole === "manager"
           ? "Manager"
@@ -136,12 +122,14 @@ export function AppShell({ role, children }: AppShellProps) {
           </Link>
         ))}
       </nav>
-      <div className="border-t border-slate-200 p-3">
-        <Link href={isAdmin ? "/admin/settings" : "/member"} className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">
-          <Settings className="h-[18px] w-[18px]" />
-          {t("nav.settings")}
-        </Link>
-      </div>
+      {isAdmin && (
+        <div className="border-t border-slate-200 p-3">
+          <Link href="/admin/settings" className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">
+            <Settings className="h-[18px] w-[18px]" />
+            {t("nav.settings")}
+          </Link>
+        </div>
+      )}
     </div>
   );
 

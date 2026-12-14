@@ -13,8 +13,7 @@ export async function GET() {
     .from("user_roles")
     .select("project_id")
     .eq("user_id", userData.user.id)
-    .eq("role", "manager")
-    .limit(1);
+    .eq("role", "manager");
 
   if (!roleRows?.length) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -44,8 +43,7 @@ export async function PATCH(request: NextRequest) {
     .from("user_roles")
     .select("project_id")
     .eq("user_id", userData.user.id)
-    .eq("role", "manager")
-    .limit(1);
+    .eq("role", "manager");
 
   if (!roleRows?.length) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

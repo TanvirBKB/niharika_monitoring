@@ -41,10 +41,15 @@ export default async function proxy(request: NextRequest) {
     const { data: roles } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", userData.user.id)
-      .limit(1);
+      .eq("user_id", userData.user.id);
 
-    const role = roles?.[0]?.role;
+    const roleNames = roles?.map((row) => row.role) ?? [];
+    const role =
+      (roleNames.includes("manager") && "manager") ||
+      (roleNames.includes("treasurer") && "treasurer") ||
+      (roleNames.includes("project_administrator") && "project_administrator") ||
+      (roleNames.includes("member") && "member") ||
+      null;
     const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
 
     if (pathname.includes("/admin") && !isAdministrator) {
