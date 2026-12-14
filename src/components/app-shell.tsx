@@ -17,6 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +38,53 @@ export function AppShell({ role, children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isAdmin = role === "admin";
-  const supabase = createSupabaseBrowserClient();
+  const [supabase] = useState(() => createSupabaseBrowserClient());
+  const [accountName, setAccountName] = useState(isAdmin ? "Administrator" : "Member");
+  const [accountRole, setAccountRole] = useState(isAdmin ? "Administrator" : "Member");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadAccount() {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!active || !userData.user) return;
+
+      const [{ data: profile }, { data: roleRows }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("id", userData.user.id)
+          .maybeSingle(),
+        supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userData.user.id),
+      ]);
+
+      if (!active) return;
+
+      const roles = roleRows?.map((row) => row.role) ?? [];
+      const resolvedRole = ["manager", "treasurer", "project_administrator", "member"].find((item) =>
+        roles.includes(item),
+      );
+
+      setAccountName(profile?.full_name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
+      setAccountRole(
+        resolvedRole === "manager"
+          ? "Manager"
+          : resolvedRole === "treasurer"
+            ? "Treasurer"
+            : resolvedRole === "project_administrator"
+              ? "Project Administrator"
+              : "Member",
+      );
+    }
+
+    void loadAccount();
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, supabase]);
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -136,11 +183,13 @@ export function AppShell({ role, children }: AppShellProps) {
             </Button>
             <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
               <Avatar className="h-9 w-9">
-                <AvatarFallback className="bg-slate-900 text-xs text-white">{isAdmin ? "MA" : "MR"}</AvatarFallback>
+                <AvatarFallback className="bg-slate-900 text-xs text-white">
+                  {accountName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}
+                </AvatarFallback>
               </Avatar>
               <div className="hidden lg:block">
-                <p className="text-sm font-medium">{isAdmin ? "Manager" : "Member 05"}</p>
-                <p className="text-xs text-slate-500">{isAdmin ? "Manager" : "Member"}</p>
+                <p className="max-w-40 truncate text-sm font-medium">{accountName}</p>
+                <p className="text-xs text-slate-500">{accountRole}</p>
               </div>
               <ChevronDown className="h-4 w-4 text-slate-400" />
             </div>

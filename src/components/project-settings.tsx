@@ -6,6 +6,7 @@ import { Save } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Link } from "@/i18n/navigation";
 
 export function ProjectSettings() {
   const locale = useLocale();
@@ -97,6 +98,25 @@ export function ProjectSettings() {
           </form>
         </CardContent>
       </Card>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {[
+          { title: bn ? "সদস্য ব্যবস্থাপনা" : "Member Management", href: "/admin/members" },
+          { title: bn ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests", href: "/admin/access-requests" },
+          { title: bn ? "আর্থিক লেনদেন" : "Financial Transactions", href: "/admin/transactions" },
+          { title: bn ? "আর্থিক বিভাগ" : "Financial Categories", href: "/admin/purposes" },
+          { title: bn ? "অপেক্ষমাণ অনুমোদন" : "Pending Approvals", href: "/admin/approvals" },
+          { title: bn ? "আর্থিক প্রতিবেদন" : "Financial Reports", href: "/admin/reports" },
+        ].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="rounded-xl border border-slate-200 bg-white p-5 text-sm font-semibold shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+          >
+            {item.title}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

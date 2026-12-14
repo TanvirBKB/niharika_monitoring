@@ -51,10 +51,12 @@ export function LoginForm() {
     const { data: memberships } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", data.user.id)
-      .limit(1);
+      .eq("user_id", data.user.id);
 
-    const role = memberships?.[0]?.role;
+    const roles = memberships?.map((membership) => membership.role) ?? [];
+    const role = ["manager", "treasurer", "project_administrator", "member"].find((item) =>
+      roles.includes(item),
+    );
     const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
     if (data.user.user_metadata?.must_change_password) {
       router.replace("/reset-password", { locale });
