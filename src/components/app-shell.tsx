@@ -54,7 +54,7 @@ export function AppShell({ role, children }: AppShellProps) {
 
   const adminItems = [
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/admin" },
-    { icon: Users, label: t("nav.members"), href: "/admin" },
+    { icon: Users, label: t("nav.members"), href: "/admin/members" },
     { icon: WalletCards, label: t("nav.purposes"), href: "/admin" },
     { icon: ReceiptText, label: t("nav.transactions"), href: "/admin" },
     { icon: ShieldCheck, label: t("nav.approvals"), href: "/admin" },
@@ -88,7 +88,7 @@ export function AppShell({ role, children }: AppShellProps) {
         ))}
       </nav>
       <div className="border-t border-slate-200 p-3">
-        <Link href="/member" className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">
+        <Link href={isAdmin ? "/admin/settings" : "/member"} className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">
           <Settings className="h-[18px] w-[18px]" />
           {t("nav.settings")}
         </Link>

@@ -1,0 +1,102 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useLocale } from "next-intl";
+import { Save } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export function ProjectSettings() {
+  const locale = useLocale();
+  const bn = locale === "bn";
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [form, setForm] = useState({
+    name_en: "",
+    name_bn: "",
+    description_en: "",
+    description_bn: "",
+  });
+
+  useEffect(() => {
+    void fetch("/api/admin/project")
+      .then((response) => response.json())
+      .then((payload) => {
+        if (payload.project) {
+          setForm({
+            name_en: payload.project.name_en ?? "",
+            name_bn: payload.project.name_bn ?? "",
+            description_en: payload.project.description_en ?? "",
+            description_bn: payload.project.description_bn ?? "",
+          });
+        }
+      });
+  }, []);
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setMessage("");
+    const response = await fetch("/api/admin/project", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
+    const payload = await response.json();
+    setSaving(false);
+    if (!response.ok) {
+      setMessage(payload.error ?? "Could not save project settings.");
+      return;
+    }
+    setMessage(bn ? "প্রকল্প সেটিংস সংরক্ষিত হয়েছে।" : "Project settings saved.");
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">{bn ? "প্রকল্প সেটিংস" : "Project Settings"}</h1>
+        <p className="mt-1 text-sm text-slate-500">{bn ? "প্রকল্পের নাম ও বিবরণ পরিচালনা করুন।" : "Manage project names and descriptions."}</p>
+      </div>
+
+      <Card className="border-slate-200 shadow-sm">
+        <CardHeader><CardTitle>{bn ? "প্রকল্প তথ্য" : "Project information"}</CardTitle></CardHeader>
+        <CardContent>
+          <form onSubmit={save} className="grid gap-5 md:grid-cols-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">{bn ? "ইংরেজি নাম" : "English name"}</label>
+              <Input required value={form.name_en} onChange={(event) => setForm({ ...form, name_en: event.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">{bn ? "বাংলা নাম" : "Bangla name"}</label>
+              <Input required value={form.name_bn} onChange={(event) => setForm({ ...form, name_bn: event.target.value })} />
+            </div>
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-sm font-medium">{bn ? "ইংরেজি বিবরণ" : "English description"}</label>
+              <textarea
+                className="min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                value={form.description_en}
+                onChange={(event) => setForm({ ...form, description_en: event.target.value })}
+              />
+            </div>
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-sm font-medium">{bn ? "বাংলা বিবরণ" : "Bangla description"}</label>
+              <textarea
+                className="min-h-24 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                value={form.description_bn}
+                onChange={(event) => setForm({ ...form, description_bn: event.target.value })}
+              />
+            </div>
+            {message && <p className="text-sm text-slate-700 md:col-span-2">{message}</p>}
+            <div className="md:col-span-2">
+              <Button type="submit" disabled={saving} className="bg-slate-900">
+                <Save className="h-4 w-4" />
+                {saving ? "..." : bn ? "সংরক্ষণ" : "Save changes"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

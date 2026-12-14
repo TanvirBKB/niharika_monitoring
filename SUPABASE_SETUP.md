@@ -14,6 +14,21 @@ You do not need to share passwords or secret keys.
 
 Do not send the database password or service-role key in chat.
 
+## Private member-account key
+
+Member account creation requires a server-only secret.
+
+1. Open **Project Settings → API Keys**.
+2. Copy the **Secret key** or legacy `service_role` key.
+3. Open `.env.local` in the project root.
+4. Add this line:
+
+```text
+SUPABASE_SERVICE_ROLE_KEY=THE_KEY_YOU_COPIED_LOCALLY
+```
+
+Replace the text only in `.env.local`. Never commit this file or paste the key into chat.
+
 ## 2. Get only the public connection values
 
 1. In Supabase, open **Project Settings**.

@@ -56,6 +56,10 @@ export function LoginForm() {
 
     const role = memberships?.[0]?.role;
     const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
+    if (data.user.user_metadata?.must_change_password) {
+      router.replace("/reset-password", { locale });
+      return;
+    }
     router.replace(isAdministrator ? "/admin" : "/member", { locale });
   }
 
