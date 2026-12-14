@@ -17,7 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,7 @@ type AppShellProps = {
 export function AppShell({ role, children }: AppShellProps) {
   const t = useTranslations();
   const locale = useLocale();
+  const pathname = usePathname();
   const router = useRouter();
   const isAdmin = role === "admin";
   const supabase = createSupabaseBrowserClient();
@@ -45,22 +46,22 @@ export function AppShell({ role, children }: AppShellProps) {
 
   const memberItems = [
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/member" },
-    { icon: WalletCards, label: t("nav.contributions"), href: "/member" },
-    { icon: ReceiptText, label: t("nav.depositHistory"), href: "/member" },
-    { icon: Landmark, label: t("nav.financials"), href: "/member" },
-    { icon: Building2, label: t("nav.milestones"), href: "/member" },
-    { icon: FileText, label: t("nav.announcements"), href: "/member" },
+    { icon: WalletCards, label: t("nav.contributions"), href: "/member/contributions" },
+    { icon: ReceiptText, label: t("nav.depositHistory"), href: "/member/deposit-history" },
+    { icon: Landmark, label: t("nav.financials"), href: "/member/financials" },
+    { icon: Building2, label: t("nav.milestones"), href: "/member/milestones" },
+    { icon: FileText, label: t("nav.announcements"), href: "/member/announcements" },
   ];
 
   const adminItems = [
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/admin" },
     { icon: Users, label: t("nav.members"), href: "/admin/members" },
     { icon: UserPlus, label: locale === "bn" ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests", href: "/admin/access-requests" },
-    { icon: WalletCards, label: t("nav.purposes"), href: "/admin" },
-    { icon: ReceiptText, label: t("nav.transactions"), href: "/admin" },
-    { icon: ShieldCheck, label: t("nav.approvals"), href: "/admin" },
-    { icon: Building2, label: t("nav.milestones"), href: "/admin" },
-    { icon: FileText, label: t("nav.reports"), href: "/admin" },
+    { icon: WalletCards, label: t("nav.purposes"), href: "/admin/purposes" },
+    { icon: ReceiptText, label: t("nav.transactions"), href: "/admin/transactions" },
+    { icon: ShieldCheck, label: t("nav.approvals"), href: "/admin/approvals" },
+    { icon: Building2, label: t("nav.milestones"), href: "/admin/milestones" },
+    { icon: FileText, label: t("nav.reports"), href: "/admin/reports" },
   ];
 
   const items = isAdmin ? adminItems : memberItems;
@@ -80,7 +81,7 @@ export function AppShell({ role, children }: AppShellProps) {
             key={`${item.label}-${index}`}
             href={item.href}
             className={`flex h-11 items-center gap-3 rounded-lg px-3 text-sm transition ${
-              index === 0 ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+              pathname === item.href ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
             }`}
           >
             <item.icon className="h-[18px] w-[18px]" />
@@ -151,10 +152,6 @@ export function AppShell({ role, children }: AppShellProps) {
         </header>
 
         <main className="p-4 sm:p-6 lg:p-8">
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50 px-4 py-2.5 text-xs text-blue-800">
-            <span>{t("common.demoNotice")}</span>
-            <Badge variant="outline" className="border-blue-200 bg-white text-blue-700">{t("app.demo")}</Badge>
-          </div>
           {children}
         </main>
       </div>
