@@ -41,6 +41,7 @@ export function AppShell({ role, children }: AppShellProps) {
   const [supabase] = useState(() => createSupabaseBrowserClient());
   const [accountName, setAccountName] = useState(isAdmin ? "Administrator" : "Member");
   const [accountRole, setAccountRole] = useState(isAdmin ? "Administrator" : "Member");
+  const [projectName, setProjectName] = useState("Niharika Housing");
 
   useEffect(() => {
     let active = true;
@@ -55,6 +56,7 @@ export function AppShell({ role, children }: AppShellProps) {
       const resolvedRole = payload?.role as string | null;
 
       setAccountName(payload?.name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
+      setProjectName(payload?.projectName?.trim() || "Niharika Housing");
       setAccountRole(
         resolvedRole === "manager"
           ? "Manager"
@@ -90,6 +92,7 @@ export function AppShell({ role, children }: AppShellProps) {
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/admin" },
     { icon: Users, label: t("nav.members"), href: "/admin/members" },
     { icon: UserPlus, label: locale === "bn" ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests", href: "/admin/access-requests" },
+    { icon: ReceiptText, label: locale === "bn" ? "সদস্য জমা" : "Member Deposits", href: "/admin/deposits" },
     { icon: WalletCards, label: t("nav.purposes"), href: "/admin/purposes" },
     { icon: ReceiptText, label: t("nav.transactions"), href: "/admin/transactions" },
     { icon: ShieldCheck, label: t("nav.approvals"), href: "/admin/approvals" },
@@ -105,7 +108,7 @@ export function AppShell({ role, children }: AppShellProps) {
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-900 text-sm font-bold text-white">JV</div>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-slate-950">{t("app.name")}</p>
-          <p className="truncate text-xs text-slate-500">{t("app.project")}</p>
+          <p className="truncate text-xs text-slate-500">{projectName}</p>
         </div>
       </Link>
       <nav className="flex-1 space-y-1 px-3 py-5">
@@ -159,7 +162,7 @@ export function AppShell({ role, children }: AppShellProps) {
               <p className="text-sm font-semibold text-slate-950">
                 {t(isAdmin ? "admin.title" : "member.title")}
               </p>
-              <p className="text-xs text-slate-500">{t("app.project")}</p>
+              <p className="text-xs text-slate-500">{projectName}</p>
             </div>
           </div>
 

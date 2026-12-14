@@ -9,7 +9,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [{ data: profile }, { data: roleRows }] = await Promise.all([
+  const [{ data: profile }, { data: roleRows }, { data: membership }] = await Promise.all([
     supabase
       .from("profiles")
       .select("full_name")
@@ -19,6 +19,13 @@ export async function GET() {
       .from("user_roles")
       .select("role")
       .eq("user_id", userData.user.id),
+    supabase
+      .from("project_members")
+      .select("project_id")
+      .eq("user_id", userData.user.id)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const roleNames = roleRows?.map((row) => row.role) ?? [];
@@ -29,8 +36,19 @@ export async function GET() {
     (roleNames.includes("member") && "member") ||
     null;
 
+  let projectName = "Niharika Housing";
+  if (membership?.project_id) {
+    const { data: project } = await supabase
+      .from("projects")
+      .select("name_en")
+      .eq("id", membership.project_id)
+      .maybeSingle();
+    if (project?.name_en) projectName = project.name_en;
+  }
+
   return NextResponse.json({
     name: profile?.full_name?.trim() || userData.user.email || "Account",
     role,
+    projectName,
   });
 }
