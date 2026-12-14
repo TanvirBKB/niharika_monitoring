@@ -50,10 +50,24 @@ export function AppShell({ role, children }: AppShellProps) {
       const { data: userData } = await supabase.auth.getUser();
       if (!active || !userData.user) return;
 
-      const response = await fetch("/api/account");
+      const response = await fetch("/api/account", { cache: "no-store" });
       if (!active) return;
       const payload = response.ok ? await response.json() : null;
-      const resolvedRole = payload?.role as string | null;
+      let resolvedRole = payload?.role as string | null;
+
+      if (!resolvedRole) {
+        const { data: roleRows } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userData.user.id);
+        const roleNames = roleRows?.map((row) => row.role) ?? [];
+        resolvedRole =
+          (roleNames.includes("manager") && "manager") ||
+          (roleNames.includes("treasurer") && "treasurer") ||
+          (roleNames.includes("project_administrator") && "project_administrator") ||
+          (roleNames.includes("member") && "member") ||
+          null;
+      }
 
       setAccountName(payload?.name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
       setProjectName(payload?.projectName?.trim() || "Niharika Housing");

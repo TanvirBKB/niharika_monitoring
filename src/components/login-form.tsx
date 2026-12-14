@@ -54,9 +54,12 @@ export function LoginForm() {
       .eq("user_id", data.user.id);
 
     const roles = memberships?.map((membership) => membership.role) ?? [];
-    const role = ["manager", "treasurer", "project_administrator", "member"].find((item) =>
-      roles.includes(item),
-    );
+    const role =
+      (roles.includes("manager") && "manager") ||
+      (roles.includes("treasurer") && "treasurer") ||
+      (roles.includes("project_administrator") && "project_administrator") ||
+      (roles.includes("member") && "member") ||
+      null;
     const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
     if (data.user.user_metadata?.must_change_password) {
       router.replace("/reset-password", { locale });

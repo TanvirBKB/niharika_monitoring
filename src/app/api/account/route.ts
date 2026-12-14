@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
+  const noStoreHeaders = { "Cache-Control": "no-store" };
   const supabase = await createSupabaseServerClient();
   const { data: userData, error } = await supabase.auth.getUser();
 
   if (error || !userData.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noStoreHeaders });
   }
 
   const [{ data: profile }, { data: roleRows }, { data: membership }] = await Promise.all([
@@ -46,9 +47,12 @@ export async function GET() {
     if (project?.name_en) projectName = project.name_en;
   }
 
-  return NextResponse.json({
-    name: profile?.full_name?.trim() || userData.user.email || "Account",
-    role,
-    projectName,
-  });
+  return NextResponse.json(
+    {
+      name: profile?.full_name?.trim() || userData.user.email || "Account",
+      role,
+      projectName,
+    },
+    { headers: noStoreHeaders },
+  );
 }
