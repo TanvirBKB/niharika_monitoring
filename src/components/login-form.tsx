@@ -136,6 +136,11 @@ export function LoginForm() {
       <Button className="h-11 w-full bg-slate-900 hover:bg-slate-800" type="submit">
         {t("common.login")}
       </Button>
+      <div className="text-center">
+        <a href={`/${locale}/request-access`} className="text-sm font-medium text-blue-700 hover:text-blue-900">
+          {locale === "bn" ? "অ্যাকাউন্টের অনুরোধ করুন" : "Request an account"}
+        </a>
+      </div>
     </form>
   );
 }

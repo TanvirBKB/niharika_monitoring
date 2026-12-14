@@ -14,8 +14,9 @@ import {
   ShieldCheck,
   Users,
   WalletCards,
+  UserPlus,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
 type AppShellProps = {
@@ -55,6 +55,7 @@ export function AppShell({ role, children }: AppShellProps) {
   const adminItems = [
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/admin" },
     { icon: Users, label: t("nav.members"), href: "/admin/members" },
+    { icon: UserPlus, label: locale === "bn" ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests", href: "/admin/access-requests" },
     { icon: WalletCards, label: t("nav.purposes"), href: "/admin" },
     { icon: ReceiptText, label: t("nav.transactions"), href: "/admin" },
     { icon: ShieldCheck, label: t("nav.approvals"), href: "/admin" },
