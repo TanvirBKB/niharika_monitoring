@@ -1,7 +1,67 @@
 import createMiddleware from "next-intl/middleware";
+import { createServerClient } from "@supabase/ssr";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 
-export default createMiddleware(routing);
+const handleI18n = createMiddleware(routing);
+
+export default async function proxy(request: NextRequest) {
+  const response = handleI18n(request);
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            response.cookies.set(name, value, options);
+          });
+        },
+      },
+    },
+  );
+
+  const { data: userData } = await supabase.auth.getUser();
+  const pathname = request.nextUrl.pathname;
+  const isProtected = /\/(member|admin)(\/|$)/.test(pathname);
+  const localeMatch = pathname.match(/^\/(en|bn)(\/|$)/);
+  const locale = localeMatch?.[1] ?? routing.defaultLocale;
+
+  if (isProtected && !userData.user) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = `/${locale}`;
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (userData.user && /\/(member|admin)(\/|$)/.test(pathname)) {
+    const { data: roles } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userData.user.id)
+      .limit(1);
+
+    const role = roles?.[0]?.role;
+    const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
+
+    if (pathname.includes("/admin") && !isAdministrator) {
+      const memberUrl = request.nextUrl.clone();
+      memberUrl.pathname = `/${locale}/member`;
+      return NextResponse.redirect(memberUrl);
+    }
+
+    if (pathname.includes("/member") && isAdministrator) {
+      const adminUrl = request.nextUrl.clone();
+      adminUrl.pathname = `/${locale}/admin`;
+      return NextResponse.redirect(adminUrl);
+    }
+  }
+
+  return response;
+}
 
 export const config = {
   matcher: ["/((?!api|_next|.*\\..*).*)"],

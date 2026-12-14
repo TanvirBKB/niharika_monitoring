@@ -16,6 +16,7 @@ export function LoginForm() {
   const locale = useLocale();
   const router = useRouter();
   const [authError, setAuthError] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
   const schema = z.object({
     email: z.string().email("Enter a valid email address"),
     password: z.string().min(6, "Password must be at least 6 characters"),
@@ -28,6 +29,7 @@ export function LoginForm() {
 
   async function onSubmit(values: LoginValues) {
     setAuthError("");
+    setResetMessage("");
     const supabase = createSupabaseBrowserClient();
     const { data, error } = await supabase.auth.signInWithPassword({
       email: values.email,
@@ -55,6 +57,28 @@ export function LoginForm() {
     router.replace(isAdministrator ? "/admin" : "/member", { locale });
   }
 
+  async function resetPassword() {
+    setAuthError("");
+    setResetMessage("");
+    const email = form.getValues("email");
+    if (!email) {
+      setAuthError(locale === "bn" ? "পাসওয়ার্ড রিসেট করতে ইমেইল লিখুন।" : "Enter your email to reset your password.");
+      return;
+    }
+
+    const supabase = createSupabaseBrowserClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/${locale}/auth/callback`,
+    });
+
+    if (error) {
+      setAuthError(error.message);
+      return;
+    }
+
+    setResetMessage(locale === "bn" ? "পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।" : "Password reset email sent.");
+  }
+
   return (
     <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
       <div className="space-y-2">
@@ -76,8 +100,13 @@ export function LoginForm() {
             {authError}
           </p>
         )}
+      {resetMessage && (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          {resetMessage}
+        </p>
+      )}
       <div className="flex items-center justify-between text-sm">
-        <button type="button" className="text-slate-600 hover:text-slate-950">
+        <button type="button" onClick={resetPassword} className="text-slate-600 hover:text-slate-950">
           {t("common.forgotPassword")}
         </button>
       </div>

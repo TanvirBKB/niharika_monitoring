@@ -7,6 +7,7 @@ import {
   FileText,
   Landmark,
   LayoutDashboard,
+  LogOut,
   Menu,
   ReceiptText,
   Settings,
@@ -21,6 +22,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { useLocale } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 
 type AppShellProps = {
   role: "member" | "admin";
@@ -29,7 +33,15 @@ type AppShellProps = {
 
 export function AppShell({ role, children }: AppShellProps) {
   const t = useTranslations();
+  const locale = useLocale();
+  const router = useRouter();
   const isAdmin = role === "admin";
+  const supabase = createSupabaseBrowserClient();
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    router.replace("/", { locale });
+  }
 
   const memberItems = [
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/member" },
@@ -130,6 +142,10 @@ export function AppShell({ role, children }: AppShellProps) {
               </div>
               <ChevronDown className="h-4 w-4 text-slate-400" />
             </div>
+            <Button variant="ghost" size="icon" onClick={signOut} title="Sign out">
+              <LogOut className="h-[18px] w-[18px]" />
+              <span className="sr-only">Sign out</span>
+            </Button>
           </div>
         </header>
 
