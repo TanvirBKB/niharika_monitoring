@@ -17,7 +17,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -41,7 +41,7 @@ export function AppShell({ role, children }: AppShellProps) {
   const [accountName, setAccountName] = useState(isAdmin ? "Administrator" : "Member");
   const [accountRole, setAccountRole] = useState(isAdmin ? "Administrator" : "Member");
   const [projectName, setProjectName] = useState("Niharika Housing");
-  const [diagnosticRole, setDiagnosticRole] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -54,7 +54,6 @@ export function AppShell({ role, children }: AppShellProps) {
       if (!active) return;
       const payload = response.ok ? await response.json() : null;
       let resolvedRole = payload?.role as string | null;
-      setDiagnosticRole(resolvedRole);
 
       if (!resolvedRole) {
         const { data: roleRows } = await supabase
@@ -86,6 +85,7 @@ export function AppShell({ role, children }: AppShellProps) {
       }
 
       setAccountName(payload?.name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
+      setAvatarUrl(payload?.avatarUrl ?? null);
       setProjectName(payload?.projectName?.trim() || "Niharika Housing");
       setEffectiveRole(
         resolvedRole === "manager" ||
@@ -214,8 +214,12 @@ export function AppShell({ role, children }: AppShellProps) {
               <Bell className="h-[19px] w-[19px]" />
               <Badge className="absolute right-1 top-1 h-4 min-w-4 rounded-full px-1 text-[9px]">3</Badge>
             </Button>
-            <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
+            <Link
+              href={isAdmin ? "/admin/profile" : "/member/profile"}
+              className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex"
+            >
               <Avatar className="h-9 w-9">
+                {avatarUrl && <AvatarImage src={avatarUrl} alt={accountName} />}
                 <AvatarFallback className="bg-slate-900 text-xs text-white">
                   {accountName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}
                 </AvatarFallback>
@@ -223,12 +227,9 @@ export function AppShell({ role, children }: AppShellProps) {
               <div className="hidden lg:block">
                 <p className="max-w-40 truncate text-sm font-medium">{accountName}</p>
                 <p className="text-xs text-slate-500">{accountRole}</p>
-                {process.env.NODE_ENV === "development" && diagnosticRole && (
-                  <p className="text-[10px] text-amber-700">role: {diagnosticRole}</p>
-                )}
               </div>
               <ChevronDown className="h-4 w-4 text-slate-400" />
-            </div>
+            </Link>
             <Button variant="ghost" size="icon" onClick={signOut} title="Sign out">
               <LogOut className="h-[18px] w-[18px]" />
               <span className="sr-only">Sign out</span>

@@ -14,7 +14,7 @@ export async function GET() {
   const [{ data: profile }, { data: roleRows }, { data: membership }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name")
+      .select("full_name, avatar_url")
       .eq("id", userData.user.id)
       .maybeSingle(),
     supabase
@@ -85,6 +85,7 @@ export async function GET() {
   return NextResponse.json(
     {
       name: profile?.full_name?.trim() || userData.user.email || "Account",
+      avatarUrl: profile?.avatar_url || null,
       role,
       projectName,
     },
