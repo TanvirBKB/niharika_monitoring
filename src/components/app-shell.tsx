@@ -137,6 +137,7 @@ export function AppShell({ role, children }: AppShellProps) {
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/admin" },
     { icon: Users, label: t("nav.members"), href: "/admin/members" },
     { icon: ReceiptText, label: locale === "bn" ? "সদস্য জমা" : "Member Deposits", href: "/admin/deposits" },
+    { icon: WalletCards, label: locale === "bn" ? "আয় ও ব্যয়" : "Income and Expenses", href: "/admin/accounting" },
     { icon: Landmark, label: locale === "bn" ? "আর্থিক সারসংক্ষেপ" : "Financial Summary", href: "/admin/reports" },
     { icon: Building2, label: locale === "bn" ? "মাইলফলক" : "Milestones", href: "/admin/milestones" },
     { icon: FileText, label: locale === "bn" ? "ঘোষণা" : "Announcements", href: "/admin/announcements" },

@@ -1,10 +1,10 @@
 import { AppShell } from "@/components/app-shell";
-import { ModulePlaceholder } from "@/components/module-placeholder";
+import { AccountingManagement } from "@/components/accounting-management";
 
 export default function AdminExpensesPage() {
   return (
     <AppShell role="admin">
-      <ModulePlaceholder title="Expense Entry" />
+      <AccountingManagement />
     </AppShell>
   );
 }

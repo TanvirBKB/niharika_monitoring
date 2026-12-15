@@ -103,7 +103,7 @@ export function ProjectSettings() {
         {[
           { title: bn ? "সদস্য ব্যবস্থাপনা" : "Member Management", href: "/admin/members" },
           { title: bn ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests", href: "/admin/access-requests" },
-          { title: bn ? "আর্থিক লেনদেন" : "Financial Transactions", href: "/admin/transactions" },
+          { title: bn ? "আয় ও ব্যয়" : "Income and Expenses", href: "/admin/accounting" },
           { title: bn ? "সদস্য জমা" : "Member Deposits", href: "/admin/deposits" },
           { title: bn ? "আয় তালিকাভুক্ত করুন" : "Record Income", href: "/admin/income" },
           { title: bn ? "ব্যয় তালিকাভুক্ত করুন" : "Record Expense", href: "/admin/expenses" },
