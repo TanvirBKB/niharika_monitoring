@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -36,6 +37,27 @@ export async function GET() {
     (roleNames.includes("project_administrator") && "project_administrator") ||
     (roleNames.includes("member") && "member") ||
     null;
+
+  if (!role) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (url && serviceRoleKey) {
+      const admin = createClient(url, serviceRoleKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const { data: authoritativeRoleRows } = await admin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userData.user.id);
+      const authoritativeRoles = authoritativeRoleRows?.map((row) => row.role) ?? [];
+      role =
+        authoritativeRoles.includes("manager") ? "manager"
+        : authoritativeRoles.includes("treasurer") ? "treasurer"
+        : authoritativeRoles.includes("project_administrator") ? "project_administrator"
+        : authoritativeRoles.includes("member") ? "member"
+        : null;
+    }
+  }
 
   if (membership?.project_id) {
     const [{ data: managerCheck }, { data: treasurerCheck }, { data: administratorCheck }] =
