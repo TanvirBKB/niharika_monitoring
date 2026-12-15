@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/app-shell";
 import { ModulePlaceholder } from "@/components/module-placeholder";
+import { MemberMilestones } from "@/components/member-milestones";
 
 const titles: Record<string, [string, string]> = {
   contributions: ["My Contributions", "আমার চাঁদা"],
@@ -16,6 +17,14 @@ export default async function MemberSectionPage({
 }) {
   const { locale, section } = await params;
   const title = titles[section]?.[locale === "bn" ? 1 : 0] ?? (locale === "bn" ? "সদস্য বিভাগ" : "Member Section");
+
+  if (section === "milestones") {
+    return (
+      <AppShell role="member">
+        <MemberMilestones />
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell role="member">

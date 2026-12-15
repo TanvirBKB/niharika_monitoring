@@ -1,0 +1,85 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useLocale } from "next-intl";
+import { CalendarDays } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { formatNumber } from "@/lib/format";
+
+type Milestone = {
+  id: string;
+  title_en: string;
+  title_bn: string;
+  description_en: string | null;
+  description_bn: string | null;
+  expected_completion_date: string | null;
+  progress_percentage: number;
+  status: string;
+};
+
+export function MemberMilestones() {
+  const locale = useLocale();
+  const bn = locale === "bn";
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [overallProgress, setOverallProgress] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const response = await fetch("/api/member/milestones");
+      const payload = await response.json();
+      if (!active) return;
+      if (response.ok) {
+        setMilestones(payload.milestones ?? []);
+        setOverallProgress(Number(payload.overallProgress ?? 0));
+      }
+      setLoading(false);
+    }
+    void load();
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">{bn ? "প্রকল্প মাইলফলক" : "Project Milestones"}</h1>
+      </div>
+      <Card>
+        <CardHeader><CardTitle>{bn ? "সামগ্রিক অগ্রগতি" : "Overall Progress"}</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          <div className="flex justify-between text-sm"><span>{bn ? "ওজন অনুযায়ী" : "Weight-adjusted"}</span><span className="font-semibold">{formatNumber(Math.round(overallProgress), locale)}%</span></div>
+          <Progress value={overallProgress} />
+        </CardContent>
+      </Card>
+      {loading ? (
+        <p className="text-sm text-slate-500">Loading...</p>
+      ) : milestones.length === 0 ? (
+        <Card><CardContent className="py-10 text-center text-sm text-slate-500">{bn ? "এখনও কোনো প্রকাশিত মাইলফলক নেই।" : "No published milestones yet."}</CardContent></Card>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {milestones.map((milestone) => (
+            <Card key={milestone.id}>
+              <CardHeader className="flex-row items-start justify-between space-y-0">
+                <CardTitle>{bn ? milestone.title_bn : milestone.title_en}</CardTitle>
+                <Badge variant="secondary" className="capitalize">{milestone.status.replace("_", " ")}</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-slate-600">{bn ? milestone.description_bn : milestone.description_en}</p>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm"><span>{bn ? "অগ্রগতি" : "Progress"}</span><span className="font-semibold">{formatNumber(Number(milestone.progress_percentage), locale)}%</span></div>
+                  <Progress value={Number(milestone.progress_percentage)} />
+                </div>
+                {milestone.expected_completion_date && (
+                  <p className="flex items-center gap-2 text-xs text-slate-500"><CalendarDays className="h-3.5 w-3.5" />{milestone.expected_completion_date}</p>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

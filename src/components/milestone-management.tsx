@@ -1,0 +1,274 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useLocale } from "next-intl";
+import { CalendarDays, Plus } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { formatNumber } from "@/lib/format";
+
+type Milestone = {
+  id: string;
+  title_en: string;
+  title_bn: string;
+  description_en: string | null;
+  description_bn: string | null;
+  start_date: string | null;
+  expected_completion_date: string | null;
+  actual_completion_date: string | null;
+  progress_percentage: number;
+  weight: number;
+  status: "not_started" | "in_progress" | "completed" | "on_hold" | "delayed";
+  is_published: boolean;
+  updates: unknown[];
+};
+
+export function MilestoneManagement() {
+  const locale = useLocale();
+  const bn = locale === "bn";
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [overallProgress, setOverallProgress] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({
+    title_en: "",
+    title_bn: "",
+    description_en: "",
+    description_bn: "",
+    start_date: "",
+    expected_completion_date: "",
+    weight: "1",
+    status: "not_started",
+    progress_percentage: "0",
+    is_published: true,
+  });
+
+  async function load() {
+    setLoading(true);
+    const response = await fetch("/api/admin/milestones");
+    const payload = await response.json();
+    if (response.ok) {
+      setMilestones(payload.milestones ?? []);
+      setOverallProgress(Number(payload.overallProgress ?? 0));
+    } else {
+      setMessage(payload.error ?? "Could not load milestones.");
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    let active = true;
+    async function initialLoad() {
+      const response = await fetch("/api/admin/milestones");
+      const payload = await response.json();
+      if (!active) return;
+      if (response.ok) {
+        setMilestones(payload.milestones ?? []);
+        setOverallProgress(Number(payload.overallProgress ?? 0));
+      } else {
+        setMessage(payload.error ?? "Could not load milestones.");
+      }
+      setLoading(false);
+    }
+    void initialLoad();
+    return () => { active = false; };
+  }, []);
+
+  async function createMilestone(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    const response = await fetch("/api/admin/milestones", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...form,
+        weight: Number(form.weight),
+        progress_percentage: Number(form.progress_percentage),
+        status: form.status,
+      }),
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      setMessage(payload.error ?? "Could not create milestone.");
+      return;
+    }
+    setMessage(bn ? "মাইলফলক তৈরি হয়েছে।" : "Milestone created.");
+    setForm({
+      title_en: "",
+      title_bn: "",
+      description_en: "",
+      description_bn: "",
+      start_date: "",
+      expected_completion_date: "",
+      weight: "1",
+      status: "not_started",
+      progress_percentage: "0",
+      is_published: true,
+    });
+    setShowForm(false);
+    await load();
+  }
+
+  async function publishUpdate(milestoneId: string, progress: number, status: Milestone["status"], isPublished: boolean) {
+    setMessage("");
+    const response = await fetch("/api/admin/milestones?action=update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        milestone_id: milestoneId,
+        progress_percentage: progress,
+        status,
+        is_published: isPublished,
+      }),
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      setMessage(payload.error ?? "Could not publish update.");
+      return;
+    }
+    setMessage(bn ? "মাইলফলক আপডেট প্রকাশ করা হয়েছে।" : "Milestone update published.");
+    await load();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {bn ? "মাইলফলক ও অগ্রগতি" : "Milestones and Progress"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {bn ? "ওজনযুক্ত প্রকল্প অগ্রগতি ও নির্মাণ সময়রেখা পরিচালনা করুন।" : "Manage weighted project progress and construction timeline."}
+          </p>
+        </div>
+        <Button type="button" onClick={() => setShowForm((visible) => !visible)} className="bg-slate-900">
+          <Plus className="h-4 w-4" />
+          {bn ? "নতুন মাইলফলক" : "New Milestone"}
+        </Button>
+      </div>
+
+      {message && <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">{message}</div>}
+
+      <Card className="border-slate-200 shadow-sm">
+        <CardHeader><CardTitle>{bn ? "সামগ্রিক অগ্রগতি" : "Overall Project Progress"}</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-slate-500">{bn ? "ওজন অনুযায়ী" : "Weight-adjusted"}</span>
+            <span className="text-lg font-semibold">{formatNumber(Math.round(overallProgress), locale)}%</span>
+          </div>
+          <Progress value={overallProgress} className="h-3" />
+        </CardContent>
+      </Card>
+
+      {showForm && (
+        <Card className="border-slate-200 shadow-sm">
+          <CardHeader><CardTitle>{bn ? "নতুন মাইলফলক" : "Create Milestone"}</CardTitle></CardHeader>
+          <CardContent>
+            <form onSubmit={createMilestone} className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">English Title</label>
+                <Input required value={form.title_en} onChange={(event) => setForm({ ...form, title_en: event.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Bangla Title</label>
+                <Input required value={form.title_bn} onChange={(event) => setForm({ ...form, title_bn: event.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Start Date</label>
+                <Input type="date" value={form.start_date} onChange={(event) => setForm({ ...form, start_date: event.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Expected Completion</label>
+                <Input type="date" value={form.expected_completion_date} onChange={(event) => setForm({ ...form, expected_completion_date: event.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Weight</label>
+                <Input type="number" min="0" step="0.25" value={form.weight} onChange={(event) => setForm({ ...form, weight: event.target.value })} />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Status</label>
+                <select
+                  className="h-8 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  value={form.status}
+                  onChange={(event) => setForm({ ...form, status: event.target.value })}
+                >
+                  <option value="not_started">Not Started</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                  <option value="on_hold">On Hold</option>
+                  <option value="delayed">Delayed</option>
+                </select>
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-sm font-medium">English Description</label>
+                <textarea className="min-h-20 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" value={form.description_en} onChange={(event) => setForm({ ...form, description_en: event.target.value })} />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-sm font-medium">Bangla Description</label>
+                <textarea className="min-h-20 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" value={form.description_bn} onChange={(event) => setForm({ ...form, description_bn: event.target.value })} />
+              </div>
+              <div className="flex items-center gap-2 md:col-span-2">
+                <input type="checkbox" checked={form.is_published} onChange={(event) => setForm({ ...form, is_published: event.target.checked })} />
+                <span className="text-sm">Publish to Members</span>
+              </div>
+              <div className="md:col-span-2">
+                <Button type="submit" className="bg-slate-900">{bn ? "মাইলফলক তৈরি করুন" : "Create Milestone"}</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {loading ? (
+          <p className="text-sm text-slate-500">Loading...</p>
+        ) : milestones.map((milestone) => (
+          <Card key={milestone.id} className="border-slate-200 shadow-sm">
+            <CardHeader className="flex-row items-start justify-between space-y-0">
+              <div>
+                <CardTitle>{bn ? milestone.title_bn : milestone.title_en}</CardTitle>
+                <p className="mt-1 text-xs text-slate-500">Weight: {milestone.weight}</p>
+              </div>
+              <Badge variant="secondary" className="capitalize">{milestone.status.replace("_", " ")}</Badge>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-slate-600">{bn ? milestone.description_bn : milestone.description_en}</p>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500">Progress</span>
+                  <span className="font-semibold">{formatNumber(Number(milestone.progress_percentage), locale)}%</span>
+                </div>
+                <Progress value={Number(milestone.progress_percentage)} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => void publishUpdate(milestone.id, Math.min(100, Number(milestone.progress_percentage) + 10), "in_progress", milestone.is_published)}
+                >
+                  +10% Update
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void publishUpdate(milestone.id, 100, "completed", true)}
+                >
+                  Mark Completed
+                </Button>
+              </div>
+              {milestone.expected_completion_date && (
+                <p className="flex items-center gap-2 text-xs text-slate-500">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  {milestone.expected_completion_date}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
