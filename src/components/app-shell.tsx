@@ -41,6 +41,7 @@ export function AppShell({ role, children }: AppShellProps) {
   const [accountName, setAccountName] = useState(isAdmin ? "Administrator" : "Member");
   const [accountRole, setAccountRole] = useState(isAdmin ? "Administrator" : "Member");
   const [projectName, setProjectName] = useState("Niharika Housing");
+  const [diagnosticRole, setDiagnosticRole] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -53,6 +54,7 @@ export function AppShell({ role, children }: AppShellProps) {
       if (!active) return;
       const payload = response.ok ? await response.json() : null;
       let resolvedRole = payload?.role as string | null;
+      setDiagnosticRole(resolvedRole);
 
       if (!resolvedRole) {
         const { data: roleRows } = await supabase
@@ -206,6 +208,9 @@ export function AppShell({ role, children }: AppShellProps) {
               <div className="hidden lg:block">
                 <p className="max-w-40 truncate text-sm font-medium">{accountName}</p>
                 <p className="text-xs text-slate-500">{accountRole}</p>
+                {process.env.NODE_ENV === "development" && diagnosticRole && (
+                  <p className="text-[10px] text-amber-700">role: {diagnosticRole}</p>
+                )}
               </div>
               <ChevronDown className="h-4 w-4 text-slate-400" />
             </div>
