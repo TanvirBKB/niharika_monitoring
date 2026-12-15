@@ -70,6 +70,21 @@ export function AppShell({ role, children }: AppShellProps) {
           null;
       }
 
+      const { data: projectMembership } = await supabase
+        .from("project_members")
+        .select("project_id")
+        .eq("user_id", userData.user.id)
+        .eq("is_active", true)
+        .limit(1)
+        .maybeSingle();
+
+      if (projectMembership?.project_id) {
+        const { data: managerCheck } = await supabase.rpc("is_manager", {
+          p_project_id: projectMembership.project_id,
+        });
+        if (managerCheck === true) resolvedRole = "manager";
+      }
+
       setAccountName(payload?.name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
       setProjectName(payload?.projectName?.trim() || "Niharika Housing");
       setEffectiveRole(

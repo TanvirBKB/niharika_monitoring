@@ -30,12 +30,25 @@ export async function GET() {
   ]);
 
   const roleNames = roleRows?.map((row) => row.role) ?? [];
-  const role =
+  let role =
     (roleNames.includes("manager") && "manager") ||
     (roleNames.includes("treasurer") && "treasurer") ||
     (roleNames.includes("project_administrator") && "project_administrator") ||
     (roleNames.includes("member") && "member") ||
     null;
+
+  if (membership?.project_id) {
+    const [{ data: managerCheck }, { data: treasurerCheck }, { data: administratorCheck }] =
+      await Promise.all([
+        supabase.rpc("is_manager", { p_project_id: membership.project_id }),
+        supabase.rpc("is_treasurer", { p_project_id: membership.project_id }),
+        supabase.rpc("is_project_administrator", { p_project_id: membership.project_id }),
+      ]);
+
+    if (managerCheck === true) role = "manager";
+    else if (treasurerCheck === true) role = "treasurer";
+    else if (administratorCheck === true) role = "project_administrator";
+  }
 
   let projectName = "Niharika Housing";
   if (membership?.project_id) {

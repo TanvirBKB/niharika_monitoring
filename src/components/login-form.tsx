@@ -54,12 +54,33 @@ export function LoginForm() {
       .eq("user_id", data.user.id);
 
     const roles = memberships?.map((membership) => membership.role) ?? [];
-    const role =
+    let role =
       (roles.includes("manager") && "manager") ||
       (roles.includes("treasurer") && "treasurer") ||
       (roles.includes("project_administrator") && "project_administrator") ||
       (roles.includes("member") && "member") ||
       null;
+
+    const { data: projectMembership } = await supabase
+      .from("project_members")
+      .select("project_id")
+      .eq("user_id", data.user.id)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+
+    if (projectMembership?.project_id) {
+      const [{ data: managerCheck }, { data: treasurerCheck }, { data: administratorCheck }] =
+        await Promise.all([
+          supabase.rpc("is_manager", { p_project_id: projectMembership.project_id }),
+          supabase.rpc("is_treasurer", { p_project_id: projectMembership.project_id }),
+          supabase.rpc("is_project_administrator", { p_project_id: projectMembership.project_id }),
+        ]);
+
+      if (managerCheck === true) role = "manager";
+      else if (treasurerCheck === true) role = "treasurer";
+      else if (administratorCheck === true) role = "project_administrator";
+    }
     const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
     if (data.user.user_metadata?.must_change_password) {
       router.replace("/reset-password", { locale });
