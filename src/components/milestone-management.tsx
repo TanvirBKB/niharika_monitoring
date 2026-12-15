@@ -188,6 +188,22 @@ export function MilestoneManagement() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Weight</label>
                 <Input type="number" min="0" step="0.25" value={form.weight} onChange={(event) => setForm({ ...form, weight: event.target.value })} />
+                <p className="text-xs leading-5 text-slate-500">
+                  Weight shows relative importance. Use 1 for equal importance, 2 for twice the importance, and 3 for three times the importance.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[1, 2, 3].map((weight) => (
+                    <Button
+                      key={weight}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setForm({ ...form, weight: String(weight) })}
+                    >
+                      {weight === 1 ? "Equal" : weight === 2 ? "Important" : "Major"}
+                    </Button>
+                  ))}
+                </div>
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Status</label>

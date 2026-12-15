@@ -16,6 +16,7 @@ type Milestone = {
   description_bn: string | null;
   expected_completion_date: string | null;
   progress_percentage: number;
+  weight: number;
   status: string;
 };
 
@@ -68,6 +69,9 @@ export function MemberMilestones() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-slate-600">{bn ? milestone.description_bn : milestone.description_en}</p>
+                <p className="text-xs text-slate-500">
+                  {bn ? "অগ্রগতির গুরুত্ব (Weight)" : "Progress importance (Weight)"}: {formatNumber(Number(milestone.weight), locale)}
+                </p>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm"><span>{bn ? "অগ্রগতি" : "Progress"}</span><span className="font-semibold">{formatNumber(Number(milestone.progress_percentage), locale)}%</span></div>
                   <Progress value={Number(milestone.progress_percentage)} />
