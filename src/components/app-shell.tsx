@@ -35,7 +35,8 @@ export function AppShell({ role, children }: AppShellProps) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const isAdmin = role === "admin";
+  const [effectiveRole, setEffectiveRole] = useState(role);
+  const isAdmin = effectiveRole === "admin";
   const [supabase] = useState(() => createSupabaseBrowserClient());
   const [accountName, setAccountName] = useState(isAdmin ? "Administrator" : "Member");
   const [accountRole, setAccountRole] = useState(isAdmin ? "Administrator" : "Member");
@@ -69,6 +70,13 @@ export function AppShell({ role, children }: AppShellProps) {
 
       setAccountName(payload?.name?.trim() || userData.user.email || (isAdmin ? "Administrator" : "Member"));
       setProjectName(payload?.projectName?.trim() || "Niharika Housing");
+      setEffectiveRole(
+        resolvedRole === "manager" ||
+        resolvedRole === "treasurer" ||
+        resolvedRole === "project_administrator"
+          ? "admin"
+          : "member",
+      );
       setAccountRole(
         resolvedRole === "manager"
           ? "Manager"
@@ -85,6 +93,14 @@ export function AppShell({ role, children }: AppShellProps) {
       active = false;
     };
   }, [isAdmin, supabase]);
+
+  useEffect(() => {
+    if (isAdmin && pathname.startsWith("/member")) {
+      router.replace("/admin", { locale });
+    } else if (!isAdmin && pathname.startsWith("/admin")) {
+      router.replace("/member", { locale });
+    }
+  }, [isAdmin, locale, pathname, router]);
 
   async function signOut() {
     await supabase.auth.signOut();
