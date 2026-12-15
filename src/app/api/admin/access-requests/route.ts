@@ -6,7 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim().replace(/^=/, "");
   if (!url || !key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not configured");
   return createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false },

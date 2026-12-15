@@ -40,7 +40,7 @@ export async function GET() {
 
   if (!role) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim().replace(/^=/, "");
     if (url && serviceRoleKey) {
       const admin = createClient(url, serviceRoleKey, {
         auth: { autoRefreshToken: false, persistSession: false },
