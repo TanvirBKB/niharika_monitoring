@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpRight, CalendarDays, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,21 @@ import { formatCurrency, formatNumber } from "@/lib/format";
 export function MemberDashboard() {
   const t = useTranslations();
   const locale = useLocale();
+  const [projectName, setProjectName] = useState("Niharika Housing");
+
+  useEffect(() => {
+    let active = true;
+    async function loadProjectName() {
+      const response = await fetch("/api/account", { cache: "no-store" });
+      if (!response.ok) return;
+      const payload = await response.json();
+      if (active && payload.projectName) setProjectName(payload.projectName);
+    }
+    void loadProjectName();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const cards = [
     { label: t("member.target"), value: formatCurrency(2800000, locale), icon: TrendingUp },
@@ -26,7 +42,8 @@ export function MemberDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{t("member.title")}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{projectName}</h1>
+        <p className="mt-1 text-sm font-medium text-slate-700">{t("member.title")}</p>
         <p className="mt-1 text-sm text-slate-500">{t("common.welcome")}, Member 05</p>
       </div>
 
