@@ -73,7 +73,7 @@ export default async function proxy(request: NextRequest) {
       return NextResponse.redirect(memberUrl);
     }
 
-    if (pathname.includes("/member") && isAdministrator) {
+    if (/\/member(?:\/|$)/.test(pathname) && isAdministrator) {
       const adminUrl = request.nextUrl.clone();
       adminUrl.pathname = `/${locale}/admin`;
       return NextResponse.redirect(adminUrl);

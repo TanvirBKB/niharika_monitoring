@@ -18,8 +18,18 @@ async function requireDepositor(supabase: Awaited<ReturnType<typeof createSupaba
     (roles.includes("project_administrator") && "project_administrator") ||
     null;
 
-  return role && memberships?.[0]
-    ? { userId: userData.user.id, role, projectId: memberships[0].project_id }
+  let resolvedRole = role;
+  if (memberships?.[0]) {
+    if (!resolvedRole) {
+      const { data: managerCheck } = await supabase.rpc("is_manager", {
+        p_project_id: memberships[0].project_id,
+      });
+      if (managerCheck === true) resolvedRole = "manager";
+    }
+  }
+
+  return resolvedRole && memberships?.[0]
+    ? { userId: userData.user.id, role: resolvedRole, projectId: memberships[0].project_id }
     : null;
 }
 
