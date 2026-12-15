@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Link } from "@/i18n/navigation";
 
 type Member = {
   id: string;
@@ -113,6 +114,12 @@ export function MemberManagement() {
           <Plus className="h-4 w-4" />
           {bn ? "সদস্য যোগ করুন" : "Add Member"}
         </Button>
+        <Link
+          href="/admin/access-requests"
+          className="flex h-8 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium hover:bg-slate-50"
+        >
+          {bn ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests"}
+        </Link>
       </div>
 
       {message && (

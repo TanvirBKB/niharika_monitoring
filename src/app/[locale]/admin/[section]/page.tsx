@@ -7,6 +7,7 @@ const titles: Record<string, [string, string]> = {
   approvals: ["Pending Approvals", "অপেক্ষমাণ অনুমোদন"],
   milestones: ["Milestone Management", "মাইলফলক ব্যবস্থাপনা"],
   reports: ["Financial Reports", "আর্থিক প্রতিবেদন"],
+  announcements: ["Announcements", "ঘোষণা"],
 };
 
 export default async function AdminSectionPage({

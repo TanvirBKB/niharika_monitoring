@@ -11,10 +11,8 @@ import {
   Menu,
   ReceiptText,
   Settings,
-  ShieldCheck,
   Users,
   WalletCards,
-  UserPlus,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -105,13 +103,10 @@ export function AppShell({ role, children }: AppShellProps) {
   const adminItems = [
     { icon: LayoutDashboard, label: t("nav.dashboard"), href: "/admin" },
     { icon: Users, label: t("nav.members"), href: "/admin/members" },
-    { icon: UserPlus, label: locale === "bn" ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests", href: "/admin/access-requests" },
     { icon: ReceiptText, label: locale === "bn" ? "সদস্য জমা" : "Member Deposits", href: "/admin/deposits" },
-    { icon: WalletCards, label: t("nav.purposes"), href: "/admin/purposes" },
-    { icon: ReceiptText, label: t("nav.transactions"), href: "/admin/transactions" },
-    { icon: ShieldCheck, label: t("nav.approvals"), href: "/admin/approvals" },
-    { icon: Building2, label: t("nav.milestones"), href: "/admin/milestones" },
-    { icon: FileText, label: t("nav.reports"), href: "/admin/reports" },
+    { icon: Landmark, label: locale === "bn" ? "আর্থিক সারসংক্ষেপ" : "Financial Summary", href: "/admin/reports" },
+    { icon: Building2, label: locale === "bn" ? "মাইলফলক" : "Milestones", href: "/admin/milestones" },
+    { icon: FileText, label: locale === "bn" ? "ঘোষণা" : "Announcements", href: "/admin/announcements" },
   ];
 
   const items = isAdmin ? adminItems : memberItems;
