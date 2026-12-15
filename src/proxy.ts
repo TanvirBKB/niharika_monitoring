@@ -44,12 +44,27 @@ export default async function proxy(request: NextRequest) {
       .eq("user_id", userData.user.id);
 
     const roleNames = roles?.map((row) => row.role) ?? [];
-    const role =
+    let role =
       (roleNames.includes("manager") && "manager") ||
       (roleNames.includes("treasurer") && "treasurer") ||
       (roleNames.includes("project_administrator") && "project_administrator") ||
       (roleNames.includes("member") && "member") ||
       null;
+
+    if (role !== "manager" && role !== "treasurer" && role !== "project_administrator") {
+      const projectMembership = await supabase
+        .from("project_members")
+        .select("project_id")
+        .eq("user_id", userData.user.id)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (projectMembership.data?.project_id) {
+        const managerCheck = await supabase.rpc("is_manager", {
+          p_project_id: projectMembership.data.project_id,
+        });
+        if (managerCheck.data === true) role = "manager";
+      }
+    }
     const isAdministrator = ["manager", "treasurer", "project_administrator"].includes(role ?? "");
 
     if (pathname.includes("/admin") && role !== "manager" && role !== "treasurer" && role !== "project_administrator") {
