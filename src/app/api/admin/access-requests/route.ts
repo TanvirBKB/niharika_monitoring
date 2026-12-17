@@ -44,11 +44,11 @@ async function requireManager(supabase: Awaited<ReturnType<typeof createSupabase
 
   const { data: roles } = await supabase
     .from("user_roles")
-    .select("project_id")
-    .eq("user_id", userData.user.id)
-    .eq("role", "manager");
+    .select("project_id, role")
+    .eq("user_id", userData.user.id);
 
-  return roles?.[0] ? { userId: userData.user.id, projectId: roles[0].project_id } : null;
+  const managerRole = roles?.find((role) => role.role === "manager");
+  return managerRole ? { userId: userData.user.id, projectId: managerRole.project_id } : null;
 }
 
 export async function GET() {
@@ -90,7 +90,10 @@ export async function PATCH(request: NextRequest) {
     .single();
 
   if (requestError || !accessRequest) {
-    return NextResponse.json({ error: "Request not found" }, { status: 404 });
+    return NextResponse.json({
+      error: "Request not found",
+      detail: requestError?.message ?? "The request ID or project does not match.",
+    }, { status: 404 });
   }
   if (accessRequest.status !== "pending") {
     return NextResponse.json({ error: "This request was already reviewed" }, { status: 400 });

@@ -84,6 +84,7 @@ export function AccessRequestManagement() {
       return;
     }
 
+    setRequests((current) => current.filter((item) => item.id !== requestId));
     if (action === "approve") {
       setCredentials({ email: payload.email, password: payload.default_password });
       setMessage(bn ? "অ্যাকাউন্ট তৈরি ও অনুমোদিত হয়েছে।" : "Account created and approved.");
