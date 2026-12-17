@@ -137,14 +137,6 @@ export function LoginForm() {
           <p className="text-xs text-red-600">{form.formState.errors.email.message}</p>
         )}
       </div>
-      <label className="flex items-center gap-2 text-sm text-slate-600">
-        <input
-          type="checkbox"
-          checked={rememberMe}
-          onChange={(event) => setRememberMe(event.target.checked)}
-        />
-        {locale === "bn" ? "ইমেইল মনে রাখুন" : "Remember Me"}
-      </label>
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor="password">{t("common.password")}</label>
         <div className="relative">
@@ -169,6 +161,14 @@ export function LoginForm() {
           <p className="text-xs text-red-600">{form.formState.errors.password.message}</p>
         )}
       </div>
+      <label className="flex items-center gap-2 text-sm text-slate-600">
+        <input
+          type="checkbox"
+          checked={rememberMe}
+          onChange={(event) => setRememberMe(event.target.checked)}
+        />
+        {locale === "bn" ? "ইমেইল মনে রাখুন" : "Remember Me"}
+      </label>
         {authError && (
           <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {authError}
