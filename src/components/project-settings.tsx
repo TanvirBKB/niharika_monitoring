@@ -53,6 +53,30 @@ export function ProjectSettings() {
     setMessage(bn ? "প্রকল্প সেটিংস সংরক্ষিত হয়েছে।" : "Project settings saved.");
   }
 
+  async function seedMilestones() {
+    setSaving(true);
+    setMessage("");
+    const response = await fetch("/api/admin/project", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Action": "seed-milestones",
+      },
+      body: JSON.stringify(form),
+    });
+    const payload = await response.json();
+    setSaving(false);
+    if (!response.ok) {
+      setMessage(payload.error ?? "Could not create milestone template.");
+      return;
+    }
+    setMessage(
+      bn
+        ? "ডিফল্ট মাইলফলক কাঠামো প্রস্তুত/যাচাই হয়েছে।"
+        : "Default milestone structure was created or already existed.",
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -96,6 +120,22 @@ export function ProjectSettings() {
               </Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card className="border-slate-200 shadow-sm">
+        <CardHeader>
+          <CardTitle>{bn ? "ডিফল্ট প্রকল্প কাঠামো" : "Default Project Structure"}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm leading-6 text-slate-600">
+            {bn
+              ? "প্রথমবারের জন্য সাধারণ নির্মাণ ধাপ স্বয়ংক্রিয়ভাবে তৈরি করুন। তৈরি হওয়ার পর মিলestones পৃষ্ঠায় নাম, অগ্রগতি, ওজন ও কাজের উপ-হেড পরিবর্তন করতে পারবেন।"
+              : "Create a standard construction structure for the first setup. After creation, edit names, progress, weights, and sub-tasks on the Milestones page."}
+          </p>
+          <Button type="button" variant="outline" disabled={saving} onClick={() => void seedMilestones()}>
+            {bn ? "ডিফল্ট মাইলফলক তৈরি করুন" : "Create Default Milestones"}
+          </Button>
         </CardContent>
       </Card>
 

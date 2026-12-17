@@ -62,6 +62,17 @@ export async function PATCH(request: NextRequest) {
 
   const body = parsed.data;
 
+  if (request.headers.get("x-action") === "seed-milestones") {
+    const { data: seededCount, error: seedError } = await supabase.rpc(
+      "seed_default_milestones",
+      { p_project_id: roleRows[0].project_id },
+    );
+    if (seedError) {
+      return NextResponse.json({ error: seedError.message }, { status: 400 });
+    }
+    return NextResponse.json({ success: true, seededCount });
+  }
+
   const projectId = roleRows[0].project_id;
   const { data: oldProject } = await supabase
     .from("projects")
