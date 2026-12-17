@@ -139,7 +139,8 @@
 
 @font-face {
   font-family: "SolaimanLipi";
-  src: local("SolaimanLipi");
+  src: local("SolaimanLipi"),
+    url("/fonts/SolaimanLipi.ttf") format("truetype");
   font-display: swap;
 }
 

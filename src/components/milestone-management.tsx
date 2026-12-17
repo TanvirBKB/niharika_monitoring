@@ -39,6 +39,7 @@ export function MilestoneManagement() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [showCompleted, setShowCompleted] = useState(false);
   const [parentMode, setParentMode] = useState<"main" | "existing">("main");
   const [budgetMilestoneId, setBudgetMilestoneId] = useState("");
   const [budgetForm, setBudgetForm] = useState({
@@ -253,7 +254,14 @@ export function MilestoneManagement() {
       {message && <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">{message}</div>}
 
       <Card className="border-slate-200 shadow-sm">
-        <CardHeader><CardTitle>{bn ? "সামগ্রিক অগ্রগতি" : "Overall Project Progress"}</CardTitle></CardHeader>
+        <CardHeader>
+          <div className="flex w-full items-center justify-between gap-3">
+            <CardTitle>{bn ? "সামগ্রিক অগ্রগতি" : "Overall Project Progress"}</CardTitle>
+            <Button type="button" variant="link" size="sm" onClick={() => setShowCompleted((visible) => !visible)}>
+              {bn ? "সম্পন্ন মাইলফলক" : "Completed milestones"} ({milestones.filter((milestone) => milestone.status === "completed").length})
+            </Button>
+          </div>
+        </CardHeader>
         <CardContent className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-sm text-slate-500">{bn ? "ওজন অনুযায়ী" : "Weight-adjusted"}</span>
@@ -262,6 +270,32 @@ export function MilestoneManagement() {
           <Progress value={overallProgress} className="h-3" />
         </CardContent>
       </Card>
+
+      {showCompleted && (
+        <Card className="border-emerald-200 shadow-sm">
+          <CardHeader><CardTitle>{bn ? "সম্পন্ন মাইলফলক" : "Completed Milestones"}</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {milestones.filter((milestone) => milestone.status === "completed").length === 0 ? (
+              <p className="text-sm text-slate-500">{bn ? "কোনো সম্পন্ন মাইলফলক নেই।" : "No completed milestones."}</p>
+            ) : milestones.filter((milestone) => milestone.status === "completed").map((milestone) => (
+              <div key={milestone.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 p-3">
+                <div>
+                  <p className="text-sm font-medium">{bn ? milestone.title_bn : milestone.title_en}</p>
+                  <p className="text-xs text-slate-500">100%</p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void publishUpdate(milestone.id, 0, "not_started", milestone.is_published)}
+                >
+                  Mark Undone
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {showForm && (
         <Card className="border-slate-200 shadow-sm">
@@ -404,10 +438,14 @@ export function MilestoneManagement() {
                   ))}
                 </select>
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{bn ? "মোট বাজেট" : "Total Budget"}</label>
-                <Input type="number" min="0" step="0.01" value={budgetForm.budget} onChange={(event) => setBudgetForm({ ...budgetForm, budget: event.target.value })} />
-                {budgetForm.budget && <p className="text-xs text-slate-500">{amountInWords(budgetForm.budget, locale)}</p>}
+              <div className="grid gap-3 md:grid-cols-[1fr_1.5fr] md:items-end">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">{bn ? "মোট বাজেট" : "Total Budget"}</label>
+                  <Input type="number" min="0" step="0.01" value={budgetForm.budget} onChange={(event) => setBudgetForm({ ...budgetForm, budget: event.target.value })} />
+                </div>
+                {budgetForm.budget && (
+                  <p className="pb-2 text-sm text-slate-500">{amountInWords(budgetForm.budget, locale)}</p>
+                )}
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
