@@ -8,6 +8,7 @@ import { formatCurrency } from "@/lib/format";
 
 type Transaction = {
   id: string;
+  head_id?: string;
   transaction_type: "income" | "expense" | "refund" | "adjustment";
   amount: number;
   transaction_date: string;
@@ -20,11 +21,17 @@ type Deposit = {
   status: "pending" | "approved" | "rejected";
 };
 
+type FinancialHead = {
+  id: string;
+  name_en: string;
+};
+
 export function FinancialSummary() {
   const locale = useLocale();
   const bn = locale === "bn";
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [deposits, setDeposits] = useState<Deposit[]>([]);
+  const [heads, setHeads] = useState<FinancialHead[]>([]);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -40,6 +47,7 @@ export function FinancialSummary() {
       if (!accountingResponse.ok) setMessage(accounting.error ?? "Could not load financial summary.");
       if (!depositResponse.ok) setMessage(depositPayload.error ?? "Could not load deposits.");
       setTransactions(accounting.transactions ?? []);
+      setHeads(accounting.heads ?? []);
       setDeposits(depositPayload.deposits ?? []);
     }
     void load();
@@ -49,8 +57,16 @@ export function FinancialSummary() {
   const approvedTransactions = transactions.filter((item) => item.status === "approved");
   const approvedDeposits = deposits.filter((item) => item.status === "approved");
   const memberDeposits = approvedDeposits.reduce((sum, item) => sum + Number(item.amount), 0);
+  const memberDepositHeadIds = new Set(
+    heads
+      .filter((head) => head.name_en.toLowerCase().includes("member deposit"))
+      .map((head) => head.id),
+  );
   const income = approvedTransactions
-    .filter((item) => item.transaction_type === "income" || item.transaction_type === "refund")
+    .filter((item) =>
+      (item.transaction_type === "income" || item.transaction_type === "refund")
+      && !memberDepositHeadIds.has(item.head_id ?? ""),
+    )
     .reduce((sum, item) => sum + Number(item.amount), 0);
   const expenses = approvedTransactions
     .filter((item) => item.transaction_type === "expense")
