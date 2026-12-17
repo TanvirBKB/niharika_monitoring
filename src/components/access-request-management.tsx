@@ -28,6 +28,20 @@ export function AccessRequestManagement() {
   const [credentials, setCredentials] = useState<{ email: string; password: string } | null>(null);
   const [memberNumber, setMemberNumber] = useState<Record<string, string>>({});
 
+  function suggestedMemberNumber(fullName: string) {
+    const prefix = fullName
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase() ?? "")
+      .join("")
+      .replace(/[^A-Z]/g, "")
+      .slice(0, 2)
+      .padEnd(2, "M");
+    return `${prefix}-auto`;
+  }
+
   async function load() {
     setLoading(true);
     const response = await fetch("/api/admin/access-requests");
@@ -126,7 +140,7 @@ export function AccessRequestManagement() {
                     {item.status === "pending" ? (
                       <Input
                         className="h-8 max-w-32"
-                        placeholder="M-001"
+                        placeholder={suggestedMemberNumber(item.full_name)}
                         value={memberNumber[item.id] ?? ""}
                         onChange={(event) => setMemberNumber({ ...memberNumber, [item.id]: event.target.value })}
                       />
@@ -138,7 +152,7 @@ export function AccessRequestManagement() {
                   <TableCell className="text-right">
                     {item.status === "pending" && (
                       <div className="flex justify-end gap-2">
-                        <Button size="sm" onClick={() => void review(item.id, "approve")} disabled={!memberNumber[item.id]}>
+                        <Button size="sm" onClick={() => void review(item.id, "approve")}>
                           <Check className="h-4 w-4" />{bn ? "অনুমোদন" : "Approve"}
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => void review(item.id, "reject")}>

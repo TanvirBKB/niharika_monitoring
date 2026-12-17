@@ -13,6 +13,31 @@ function adminClient() {
   });
 }
 
+function initialsForName(fullName: string) {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "MM";
+  const letters = words.slice(0, 2).map((word) => word[0]?.toUpperCase() ?? "");
+  return letters.join("").replace(/[^A-Z]/g, "").slice(0, 2).padEnd(2, "M");
+}
+
+async function nextMemberNumber(admin: ReturnType<typeof adminClient>, projectId: string, fullName: string) {
+  const prefix = initialsForName(fullName);
+  const { data: memberships, error } = await admin
+    .from("project_members")
+    .select("member_number")
+    .eq("project_id", projectId)
+    .like("member_number", `${prefix}-%`);
+
+  if (error) throw new Error(error.message);
+
+  let maxSequence = 0;
+  for (const membership of memberships ?? []) {
+    const match = membership.member_number?.match(new RegExp(`^${prefix}-([0-9]+)$`, "i"));
+    if (match) maxSequence = Math.max(maxSequence, Number(match[1]) || 0);
+  }
+  return `${prefix}-${String(maxSequence + 1).padStart(2, "0")}`;
+}
+
 async function requireManager(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>) {
   const { data: userData, error } = await supabase.auth.getUser();
   if (error || !userData.user) return null;
@@ -86,9 +111,8 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ success: true });
   }
 
-  if (!parsed.data.member_number) {
-    return NextResponse.json({ error: "Member number is required" }, { status: 400 });
-  }
+  const memberNumber = parsed.data.member_number?.trim()
+    || await nextMemberNumber(admin, manager.projectId, accessRequest.full_name);
 
   const password = randomBytes(6).toString("base64url").replace(/[^a-zA-Z0-9]/g, "").slice(0, 12);
   if (password.length < 8) {
@@ -125,7 +149,7 @@ export async function PATCH(request: NextRequest) {
     .insert({
       project_id: accessRequest.project_id,
       user_id: userId,
-      member_number: parsed.data.member_number,
+      member_number: memberNumber,
       is_active: true,
     });
 
@@ -168,12 +192,13 @@ export async function PATCH(request: NextRequest) {
     action: "membership_request_approved",
     table_name: "membership_requests",
     record_id: accessRequest.id,
-    new_values: { user_id: userId, member_number: parsed.data.member_number, role: parsed.data.role },
+    new_values: { user_id: userId, member_number: memberNumber, role: parsed.data.role },
   });
 
   return NextResponse.json({
     success: true,
     email: accessRequest.email,
     default_password: password,
+    member_number: memberNumber,
   });
 }
