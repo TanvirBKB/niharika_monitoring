@@ -136,3 +136,13 @@
 .font-hind {
   font-family: var(--font-hind), "Noto Sans Bengali", sans-serif;
 }
+
+@font-face {
+  font-family: "SolaimanLipi";
+  src: local("SolaimanLipi");
+  font-display: swap;
+}
+
+.font-solaimanlipi {
+  font-family: "SolaimanLipi", "Noto Sans Bengali", sans-serif;
+}

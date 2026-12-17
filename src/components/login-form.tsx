@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -19,6 +19,7 @@ export function LoginForm() {
   const [authError, setAuthError] = useState("");
   const [resetMessage, setResetMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const schema = z.object({
     email: z.string().email("Enter a valid email address"),
     password: z.string().min(6, "Password must be at least 6 characters"),
@@ -29,10 +30,26 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const savedEmail = localStorage.getItem("housing-login-email");
+      if (savedEmail) {
+        form.setValue("email", savedEmail);
+        setRememberMe(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [form]);
+
   async function onSubmit(values: LoginValues) {
     setAuthError("");
     setResetMessage("");
     const supabase = createSupabaseBrowserClient();
+    if (rememberMe) {
+      localStorage.setItem("housing-login-email", values.email);
+    } else {
+      localStorage.removeItem("housing-login-email");
+    }
     const { data, error } = await supabase.auth.signInWithPassword({
       email: values.email,
       password: values.password,
@@ -120,6 +137,14 @@ export function LoginForm() {
           <p className="text-xs text-red-600">{form.formState.errors.email.message}</p>
         )}
       </div>
+      <label className="flex items-center gap-2 text-sm text-slate-600">
+        <input
+          type="checkbox"
+          checked={rememberMe}
+          onChange={(event) => setRememberMe(event.target.checked)}
+        />
+        {locale === "bn" ? "ইমেইল মনে রাখুন" : "Remember Me"}
+      </label>
       <div className="space-y-2">
         <label className="text-sm font-medium" htmlFor="password">{t("common.password")}</label>
         <div className="relative">

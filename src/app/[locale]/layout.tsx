@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Hind_Siliguri } from "next/font/google";
+import { Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -9,13 +9,6 @@ import { routing } from "@/i18n/routing";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap",
-});
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ["latin", "bengali"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-hind",
   display: "swap",
 });
 
@@ -45,7 +38,7 @@ export default async function LocaleLayout({
   return (
     <div
       lang={locale}
-      className={`${inter.variable} ${hindSiliguri.variable} ${locale === "bn" ? "font-hind" : "font-inter"}`}
+      className={`${inter.variable} ${locale === "bn" ? "font-solaimanlipi" : "font-inter"}`}
     >
       <NextIntlClientProvider messages={messages}>
         {children}

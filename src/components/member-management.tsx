@@ -120,6 +120,12 @@ export function MemberManagement() {
         >
           {bn ? "অ্যাকাউন্ট অনুরোধ" : "Access Requests"}
         </Link>
+        <Link
+          href="/admin/deposits"
+          className="flex h-8 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium hover:bg-slate-50"
+        >
+          {bn ? "সদস্য জমা যোগ করুন" : "Add Member Deposit"}
+        </Link>
       </div>
 
       {message && (
