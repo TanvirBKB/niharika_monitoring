@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { formatNumber } from "@/lib/format";
+import { amountInWords } from "@/lib/amount-in-words";
 
 type Milestone = {
   id: string;
@@ -33,6 +34,7 @@ export function MilestoneManagement() {
   const locale = useLocale();
   const bn = locale === "bn";
   const [milestones, setMilestones] = useState<Milestone[]>([]);
+  const [archivedMilestones, setArchivedMilestones] = useState<Array<{id:string; title_en:string; title_bn:string}>>([]);
   const [overallProgress, setOverallProgress] = useState(0);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -63,6 +65,7 @@ export function MilestoneManagement() {
     const payload = await response.json();
     if (response.ok) {
       setMilestones(payload.milestones ?? []);
+      setArchivedMilestones(payload.archivedMilestones ?? []);
       setOverallProgress(Number(payload.overallProgress ?? 0));
     } else {
       setMessage(payload.error ?? "Could not load milestones.");
@@ -78,6 +81,7 @@ export function MilestoneManagement() {
       if (!active) return;
       if (response.ok) {
         setMilestones(payload.milestones ?? []);
+        setArchivedMilestones(payload.archivedMilestones ?? []);
         setOverallProgress(Number(payload.overallProgress ?? 0));
       } else {
         setMessage(payload.error ?? "Could not load milestones.");
@@ -176,6 +180,56 @@ export function MilestoneManagement() {
     setMessage(bn ? "মাইলফলক বাজেট ও সদস্য বণ্টন সংরক্ষিত হয়েছে।" : "Milestone budget and member allocation saved.");
     setBudgetMilestoneId("");
     setBudgetForm({ budget: "", tasks: [{ title_en: "", title_bn: "", budget: "" }] });
+    await load();
+  }
+
+  async function milestoneAction(action: "archive" | "restore" | "reset", milestoneId: string) {
+    const caution =
+      action === "archive"
+        ? "Archive this milestone? It can be restored later."
+        : action === "reset"
+          ? "Reset this milestone progress and status? The milestone will become Not Started."
+          : "Restore this milestone?";
+    if (!window.confirm(caution)) return;
+
+    const response = await fetch(`/api/admin/milestones?action=${action}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ milestone_id: milestoneId, reason: "Manager action" }),
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      setMessage(payload.error ?? "Milestone action failed.");
+      return;
+    }
+    setMessage(action === "restore" ? "Milestone restored." : action === "reset" ? "Milestone reset." : "Milestone archived.");
+    await load();
+  }
+
+  async function editMilestone(milestone: Milestone) {
+    const titleEn = window.prompt("English title", milestone.title_en);
+    if (titleEn === null) return;
+    const titleBn = window.prompt("Bangla title", milestone.title_bn);
+    if (titleBn === null) return;
+    const weight = window.prompt("Weight", String(milestone.weight));
+    if (weight === null) return;
+    const response = await fetch("/api/admin/milestones?action=edit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        milestone_id: milestone.id,
+        title_en: titleEn,
+        title_bn: titleBn,
+        weight: Number(weight),
+        is_published: milestone.is_published,
+      }),
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      setMessage(payload.error ?? "Could not edit milestone.");
+      return;
+    }
+    setMessage("Milestone updated.");
     await load();
   }
 
@@ -305,6 +359,26 @@ export function MilestoneManagement() {
               </div>
               <div className="md:col-span-2">
                 <Button type="submit" className="bg-slate-900">{bn ? "মাইলফলক তৈরি করুন" : "Create Milestone"}</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="ml-2"
+                  onClick={() => setForm({
+                    parent_milestone_id: "",
+                    title_en: "",
+                    title_bn: "",
+                    description_en: "",
+                    description_bn: "",
+                    start_date: "",
+                    expected_completion_date: "",
+                    weight: "1",
+                    status: "not_started",
+                    progress_percentage: "0",
+                    is_published: true,
+                  })}
+                >
+                  Reset Form
+                </Button>
               </div>
             </form>
           </CardContent>
@@ -333,6 +407,7 @@ export function MilestoneManagement() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">{bn ? "মোট বাজেট" : "Total Budget"}</label>
                 <Input type="number" min="0" step="0.01" value={budgetForm.budget} onChange={(event) => setBudgetForm({ ...budgetForm, budget: event.target.value })} />
+                {budgetForm.budget && <p className="text-xs text-slate-500">{amountInWords(budgetForm.budget, locale)}</p>}
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -358,12 +433,40 @@ export function MilestoneManagement() {
                       tasks[index] = { ...tasks[index], budget: event.target.value };
                       setBudgetForm({ ...budgetForm, tasks });
                     }} />
+                    {task.budget && <p className="text-xs text-slate-500 md:col-span-3">{amountInWords(task.budget, locale)}</p>}
                   </div>
                 ))}
               </div>
               <p className="text-xs text-slate-500">The budget will be divided equally among active members unless custom allocation is configured later.</p>
               <Button type="submit" className="bg-slate-900">Save Budget</Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="ml-2"
+                onClick={() => {
+                  setBudgetMilestoneId("");
+                  setBudgetForm({ budget: "", tasks: [{ title_en: "", title_bn: "", budget: "" }] });
+                }}
+              >
+                Reset Form
+              </Button>
             </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {archivedMilestones.length > 0 && (
+        <Card className="border-amber-200 shadow-sm">
+          <CardHeader><CardTitle>{bn ? "আর্কাইভকৃত মাইলফলক" : "Archived Milestones"}</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {archivedMilestones.map((milestone) => (
+              <div key={milestone.id} className="flex items-center justify-between rounded-lg border border-slate-100 p-3">
+                <span className="text-sm font-medium">{bn ? milestone.title_bn : milestone.title_en}</span>
+                <Button size="sm" variant="outline" onClick={() => void milestoneAction("restore", milestone.id)}>
+                  Restore
+                </Button>
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}
@@ -429,6 +532,11 @@ export function MilestoneManagement() {
                 >
                   Mark Completed
                 </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" onClick={() => void editMilestone(milestone)}>Edit</Button>
+                <Button size="sm" variant="outline" onClick={() => void milestoneAction("reset", milestone.id)}>Reset Status</Button>
+                <Button size="sm" variant="outline" onClick={() => void milestoneAction("archive", milestone.id)}>Archive</Button>
               </div>
               {milestone.expected_completion_date && (
                 <p className="flex items-center gap-2 text-xs text-slate-500">

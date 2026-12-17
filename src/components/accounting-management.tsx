@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCurrency } from "@/lib/format";
+import { amountInWords } from "@/lib/amount-in-words";
 
 type FinancialHead = {
   id: string;
@@ -234,6 +235,7 @@ export function AccountingManagement() {
             <div className="space-y-2">
               <label className="text-sm font-medium">{bn ? "পরিমাণ" : "Amount"}</label>
               <Input required type="number" min="0.01" step="0.01" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
+              {form.amount && <p className="text-xs text-slate-500">{amountInWords(form.amount, locale)}</p>}
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">{bn ? "তারিখ" : "Transaction Date"}</label>
@@ -258,6 +260,22 @@ export function AccountingManagement() {
             </div>
             <div className="md:col-span-2">
               <Button type="submit" className="bg-slate-900">{bn ? "লেনদেন যোগ করুন" : "Add Transaction"}</Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="ml-2"
+                onClick={() => setForm({
+                  head_id: "",
+                  transaction_type: "income",
+                  amount: "",
+                  transaction_date: new Date().toISOString().slice(0, 10),
+                  payment_method: "Cash",
+                  reference_number: "",
+                  description: "",
+                })}
+              >
+                Reset Form
+              </Button>
             </div>
           </form>
         </CardContent>

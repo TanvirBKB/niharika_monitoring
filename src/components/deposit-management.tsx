@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { amountInWords } from "@/lib/amount-in-words";
 
 type Member = {
   user_id: string;
@@ -138,6 +139,7 @@ export function DepositManagement() {
             <div className="space-y-2">
               <label className="text-sm font-medium">{bn ? "পরিমাণ" : "Amount"}</label>
               <Input required type="number" min="0.01" step="0.01" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
+              {form.amount && <p className="text-xs text-slate-500">{amountInWords(form.amount, locale)}</p>}
             </div>
             <div className="space-y-2">
               <label className="text-sm font-medium">{bn ? "তারিখ" : "Deposit date"}</label>
@@ -154,6 +156,21 @@ export function DepositManagement() {
               <Input value={form.bank_reference} onChange={(event) => setForm({ ...form, bank_reference: event.target.value })} />
             </div>
             <Button type="submit" className="bg-slate-900 md:col-span-2">{bn ? "জমা যোগ করুন" : "Add Deposit"}</Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="md:col-span-2"
+              onClick={() => setForm({
+                member_id: "",
+                amount: "",
+                deposit_date: new Date().toISOString().slice(0, 10),
+                payment_method: "Cash",
+                bank_reference: "",
+                description: "",
+              })}
+            >
+              Reset Form
+            </Button>
           </form>
         </CardContent>
       </Card>

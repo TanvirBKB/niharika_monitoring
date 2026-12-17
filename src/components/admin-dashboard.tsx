@@ -14,13 +14,14 @@ export function AdminDashboard() {
   const [memberCount, setMemberCount] = useState(0);
   const [depositTotal, setDepositTotal] = useState(0);
   const [pendingDeposits, setPendingDeposits] = useState(0);
+  const [upcomingMilestones, setUpcomingMilestones] = useState<Array<{id:string; title_en:string; title_bn:string; expected_completion_date:string|null; progress_percentage:number}>>([]);
 
   useEffect(() => {
     let active = true;
 
     async function loadDashboard() {
       const supabase = createSupabaseBrowserClient();
-      const [{ data: account }, memberResult, { data: deposits }, { data: pending }] =
+      const [{ data: account }, memberResult, { data: deposits }, { data: pending }, { data: milestoneRows }] =
         await Promise.all([
           fetch("/api/account", { cache: "no-store" }).then((response) =>
             response.ok ? response.json() : null,
@@ -31,6 +32,13 @@ export function AdminDashboard() {
             .eq("is_active", true),
           supabase.from("member_deposits").select("amount").eq("status", "approved"),
           supabase.from("member_deposits").select("id").eq("status", "pending"),
+          supabase
+            .from("milestones")
+            .select("id, title_en, title_bn, expected_completion_date, progress_percentage")
+            .is("deleted_at", null)
+            .neq("status", "completed")
+            .order("expected_completion_date", { ascending: true })
+            .limit(3),
         ]);
 
       if (!active) return;
@@ -40,6 +48,7 @@ export function AdminDashboard() {
         (deposits ?? []).reduce((sum, deposit) => sum + Number(deposit.amount), 0),
       );
       setPendingDeposits(pending?.length ?? 0);
+      setUpcomingMilestones(milestoneRows ?? []);
     }
 
     void loadDashboard();
@@ -119,6 +128,23 @@ export function AdminDashboard() {
             <p className="mt-2 text-sm text-slate-500">
               {locale === "bn" ? "অনুমোদিত সদস্য জমা" : "Approved member deposits"}
             </p>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="grid gap-4">
+        <Card className="border-slate-200 shadow-sm">
+          <CardHeader><CardTitle>{locale === "bn" ? "আসন্ন মাইলফলক" : "Upcoming Milestones"}</CardTitle></CardHeader>
+          <CardContent className="grid gap-3 md:grid-cols-3">
+            {upcomingMilestones.length === 0 ? (
+              <p className="text-sm text-slate-500">{locale === "bn" ? "কোনো মাইলফলক নেই।" : "No upcoming milestones."}</p>
+            ) : upcomingMilestones.map((milestone) => (
+              <div key={milestone.id} className="rounded-lg border border-slate-100 p-3">
+                <p className="font-medium">{locale === "bn" ? milestone.title_bn : milestone.title_en}</p>
+                <p className="mt-1 text-xs text-slate-500">{milestone.expected_completion_date ?? "No date"}</p>
+                <p className="mt-2 text-sm font-semibold">{formatNumber(Number(milestone.progress_percentage), locale)}%</p>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </section>

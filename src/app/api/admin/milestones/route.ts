@@ -52,16 +52,24 @@ export async function GET() {
     }
   }
 
-  const { data: milestones, error } = await supabase
+  const { data: activeMilestones, error } = await supabase
     .from("milestones")
     .select("id, parent_milestone_id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, budget, status, is_published, created_at")
     .eq("project_id", actor.projectId)
+    .is("deleted_at", null)
     .order("expected_completion_date", { ascending: true, nullsFirst: false });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  const { data: archivedMilestones } = await supabase
+    .from("milestones")
+    .select("id, title_en, title_bn, deleted_at")
+    .eq("project_id", actor.projectId)
+    .not("deleted_at", "is", null)
+    .order("deleted_at", { ascending: false });
+
   const milestonesWithUpdates = await Promise.all(
-    (milestones ?? []).map(async (milestone) => {
+    (activeMilestones ?? []).map(async (milestone) => {
       const [{ data: updates }, { data: tasks }, { data: allocations }] = await Promise.all([
         supabase
         .from("milestone_updates")
@@ -93,7 +101,11 @@ export async function GET() {
   );
   const overallProgress = weightSum > 0 ? weightedTotal / weightSum : 0;
 
-  return NextResponse.json({ milestones: milestonesWithUpdates, overallProgress });
+  return NextResponse.json({
+    milestones: milestonesWithUpdates,
+    archivedMilestones: archivedMilestones ?? [],
+    overallProgress,
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -102,6 +114,72 @@ export async function POST(request: NextRequest) {
   if (!actor) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const url = new URL(request.url);
+  if (["archive", "restore", "reset"].includes(url.searchParams.get("action") ?? "")) {
+    const action = url.searchParams.get("action");
+    const parsed = z.object({
+      milestone_id: z.string().uuid(),
+      reason: z.string().trim().max(500).optional(),
+    }).safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+
+    if (action === "archive") {
+      const { error } = await supabase
+        .from("milestones")
+        .update({ deleted_at: new Date().toISOString(), deleted_by: actor.userId, reset_reason: parsed.data.reason ?? null })
+        .eq("id", parsed.data.milestone_id)
+        .eq("project_id", actor.projectId);
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "restore") {
+      const { error } = await supabase
+        .from("milestones")
+        .update({ deleted_at: null, deleted_by: null, reset_reason: null })
+        .eq("id", parsed.data.milestone_id)
+        .eq("project_id", actor.projectId);
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json({ success: true });
+    }
+
+    const { error } = await supabase
+      .from("milestones")
+      .update({
+        progress_percentage: 0,
+        status: "not_started",
+        actual_completion_date: null,
+        reset_reason: parsed.data.reason ?? null,
+      })
+      .eq("id", parsed.data.milestone_id)
+      .eq("project_id", actor.projectId);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ success: true });
+  }
+
+  if (url.searchParams.get("action") === "edit") {
+    const parsed = z.object({
+      milestone_id: z.string().uuid(),
+      title_en: z.string().trim().min(2).max(120),
+      title_bn: z.string().trim().min(2).max(120),
+      weight: z.number().min(0).max(10000),
+      is_published: z.boolean(),
+    }).safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: "Invalid milestone" }, { status: 400 });
+
+    const { error } = await supabase
+      .from("milestones")
+      .update({
+        title_en: parsed.data.title_en,
+        title_bn: parsed.data.title_bn,
+        weight: parsed.data.weight,
+        is_published: parsed.data.is_published,
+      })
+      .eq("id", parsed.data.milestone_id)
+      .eq("project_id", actor.projectId);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ success: true });
+  }
+
   if (url.searchParams.get("action") === "update") {
     const parsed = z.object({
       milestone_id: z.string().uuid(),
