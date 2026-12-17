@@ -61,10 +61,15 @@ export function MemberMilestones() {
         <Card><CardContent className="py-10 text-center text-sm text-slate-500">{bn ? "এখনও কোনো প্রকাশিত মাইলফলক নেই।" : "No published milestones yet."}</CardContent></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {milestones.map((milestone) => (
+          {milestones.map((milestone, index) => (
             <Card key={milestone.id}>
               <CardHeader className="flex-row items-start justify-between space-y-0">
-                <CardTitle>{bn ? milestone.title_bn : milestone.title_en}</CardTitle>
+                <div>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    {bn ? `ধাপ ${index + 1}` : `Step ${index + 1}`}
+                  </p>
+                  <CardTitle>{bn ? milestone.title_bn : milestone.title_en}</CardTitle>
+                </div>
                 <Badge variant="secondary" className="capitalize">{milestone.status.replace("_", " ")}</Badge>
               </CardHeader>
               <CardContent className="space-y-4">

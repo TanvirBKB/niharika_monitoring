@@ -43,6 +43,15 @@ export async function GET() {
   const actor = await requireAdministrator(supabase);
   if (!actor) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  if (actor.role === "manager") {
+    const { error: seedError } = await supabase.rpc("seed_default_milestones", {
+      p_project_id: actor.projectId,
+    });
+    if (seedError && !seedError.message.includes("does not exist")) {
+      // Existing milestones and migrations should still load if seeding is unavailable.
+    }
+  }
+
   const { data: milestones, error } = await supabase
     .from("milestones")
     .select("id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, budget, status, is_published, created_at")

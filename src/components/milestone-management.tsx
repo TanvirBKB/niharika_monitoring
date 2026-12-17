@@ -337,10 +337,13 @@ export function MilestoneManagement() {
       <div className="grid gap-4 lg:grid-cols-2">
         {loading ? (
           <p className="text-sm text-slate-500">Loading...</p>
-        ) : milestones.map((milestone) => (
+        ) : milestones.map((milestone, index) => (
           <Card key={milestone.id} className="border-slate-200 shadow-sm">
             <CardHeader className="flex-row items-start justify-between space-y-0">
               <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Step {index + 1}
+                </p>
                 <CardTitle>{bn ? milestone.title_bn : milestone.title_en}</CardTitle>
                 <p className="mt-1 text-xs text-slate-500">Weight: {milestone.weight}</p>
               </div>
