@@ -23,6 +23,8 @@ type Milestone = {
   weight: number;
   status: "not_started" | "in_progress" | "completed" | "on_hold" | "delayed";
   is_published: boolean;
+  budget: number;
+  tasks: Array<{ id: string; title_en: string; title_bn: string; budget: number }>;
   updates: unknown[];
 };
 
@@ -34,6 +36,11 @@ export function MilestoneManagement() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [budgetMilestoneId, setBudgetMilestoneId] = useState("");
+  const [budgetForm, setBudgetForm] = useState({
+    budget: "",
+    tasks: [{ title_en: "", title_bn: "", budget: "" }],
+  });
   const [form, setForm] = useState({
     title_en: "",
     title_bn: "",
@@ -131,6 +138,37 @@ export function MilestoneManagement() {
       return;
     }
     setMessage(bn ? "মাইলফলক আপডেট প্রকাশ করা হয়েছে।" : "Milestone update published.");
+    await load();
+  }
+
+  async function saveBudget(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    const tasks = budgetForm.tasks
+      .filter((task) => task.title_en.trim() && task.title_bn.trim())
+      .map((task) => ({
+        title_en: task.title_en,
+        title_bn: task.title_bn,
+        budget: Number(task.budget || 0),
+      }));
+    const response = await fetch("/api/admin/milestones?action=budget", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        milestone_id: budgetMilestoneId,
+        budget: Number(budgetForm.budget || 0),
+        tasks,
+        distribute_equally: true,
+      }),
+    });
+    const payload = await response.json();
+    if (!response.ok) {
+      setMessage(payload.error ?? "Could not save budget.");
+      return;
+    }
+    setMessage(bn ? "মাইলফলক বাজেট ও সদস্য বণ্টন সংরক্ষিত হয়েছে।" : "Milestone budget and member allocation saved.");
+    setBudgetMilestoneId("");
+    setBudgetForm({ budget: "", tasks: [{ title_en: "", title_bn: "", budget: "" }] });
     await load();
   }
 
@@ -239,6 +277,63 @@ export function MilestoneManagement() {
         </Card>
       )}
 
+      {milestones.length > 0 && (
+        <Card className="border-slate-200 shadow-sm">
+          <CardHeader><CardTitle>{bn ? "মাইলফলক বাজেট" : "Milestone Budget"}</CardTitle></CardHeader>
+          <CardContent>
+            <form onSubmit={saveBudget} className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">{bn ? "মাইলফলক" : "Milestone"}</label>
+                <select
+                  required
+                  className="h-8 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  value={budgetMilestoneId}
+                  onChange={(event) => setBudgetMilestoneId(event.target.value)}
+                >
+                  <option value="">Select milestone</option>
+                  {milestones.map((milestone) => (
+                    <option key={milestone.id} value={milestone.id}>{bn ? milestone.title_bn : milestone.title_en}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">{bn ? "মোট বাজেট" : "Total Budget"}</label>
+                <Input type="number" min="0" step="0.01" value={budgetForm.budget} onChange={(event) => setBudgetForm({ ...budgetForm, budget: event.target.value })} />
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-medium">{bn ? "সাব-হেড" : "Sub-tasks"}</p>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setBudgetForm({ ...budgetForm, tasks: [...budgetForm.tasks, { title_en: "", title_bn: "", budget: "" }] })}>
+                    <Plus className="h-4 w-4" /> Add
+                  </Button>
+                </div>
+                {budgetForm.tasks.map((task, index) => (
+                  <div key={index} className="grid gap-2 md:grid-cols-[1fr_1fr_180px]">
+                    <Input placeholder="English title" value={task.title_en} onChange={(event) => {
+                      const tasks = [...budgetForm.tasks];
+                      tasks[index] = { ...tasks[index], title_en: event.target.value };
+                      setBudgetForm({ ...budgetForm, tasks });
+                    }} />
+                    <Input placeholder="Bangla title" value={task.title_bn} onChange={(event) => {
+                      const tasks = [...budgetForm.tasks];
+                      tasks[index] = { ...tasks[index], title_bn: event.target.value };
+                      setBudgetForm({ ...budgetForm, tasks });
+                    }} />
+                    <Input type="number" min="0" step="0.01" placeholder="Budget" value={task.budget} onChange={(event) => {
+                      const tasks = [...budgetForm.tasks];
+                      tasks[index] = { ...tasks[index], budget: event.target.value };
+                      setBudgetForm({ ...budgetForm, tasks });
+                    }} />
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-slate-500">The budget will be divided equally among active members unless custom allocation is configured later.</p>
+              <Button type="submit" className="bg-slate-900">Save Budget</Button>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-2">
         {loading ? (
           <p className="text-sm text-slate-500">Loading...</p>
@@ -253,6 +348,16 @@ export function MilestoneManagement() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-slate-600">{bn ? milestone.description_bn : milestone.description_en}</p>
+              <p className="text-sm font-medium">Budget: ৳{Number(milestone.budget ?? 0).toLocaleString(locale)}</p>
+              {milestone.tasks?.length > 0 && (
+                <div className="space-y-1">
+                  {milestone.tasks.map((task) => (
+                    <p key={task.id} className="text-xs text-slate-500">
+                      {bn ? task.title_bn : task.title_en}: ৳{Number(task.budget).toLocaleString(locale)}
+                    </p>
+                  ))}
+                </div>
+              )}
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-slate-500">Progress</span>

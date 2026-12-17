@@ -45,7 +45,7 @@ export async function GET() {
 
   const { data: milestones, error } = await supabase
     .from("milestones")
-    .select("id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, status, is_published, created_at")
+    .select("id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, budget, status, is_published, created_at")
     .eq("project_id", actor.projectId)
     .order("expected_completion_date", { ascending: true, nullsFirst: false });
 
@@ -53,13 +53,24 @@ export async function GET() {
 
   const milestonesWithUpdates = await Promise.all(
     (milestones ?? []).map(async (milestone) => {
-      const { data: updates } = await supabase
+      const [{ data: updates }, { data: tasks }, { data: allocations }] = await Promise.all([
+        supabase
         .from("milestone_updates")
         .select("id, progress_percentage, title_en, title_bn, note_en, note_bn, status, created_at")
         .eq("milestone_id", milestone.id)
         .order("created_at", { ascending: false })
-        .limit(10);
-      return { ...milestone, updates: updates ?? [] };
+        .limit(10),
+        supabase
+          .from("milestone_tasks")
+          .select("id, title_en, title_bn, budget, progress_percentage, status, sort_order")
+          .eq("milestone_id", milestone.id)
+          .order("sort_order"),
+        supabase
+          .from("milestone_member_allocations")
+          .select("id, member_id, amount, calculation_method")
+          .eq("milestone_id", milestone.id),
+      ]);
+      return { ...milestone, updates: updates ?? [], tasks: tasks ?? [], allocations: allocations ?? [] };
     }),
   );
 
@@ -141,6 +152,73 @@ export async function POST(request: NextRequest) {
 
     if (milestoneUpdateError) {
       return NextResponse.json({ error: milestoneUpdateError.message }, { status: 400 });
+    }
+
+    return NextResponse.json({ success: true });
+  }
+
+  if (url.searchParams.get("action") === "budget") {
+    const parsed = z.object({
+      milestone_id: z.string().uuid(),
+      budget: z.number().min(0).max(999999999999),
+      tasks: z.array(z.object({
+        title_en: z.string().trim().min(2).max(120),
+        title_bn: z.string().trim().min(2).max(120),
+        budget: z.number().min(0).max(999999999999),
+      })).default([]),
+      distribute_equally: z.boolean().default(true),
+    }).safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid budget" }, { status: 400 });
+    }
+
+    const { data: milestone } = await supabase
+      .from("milestones")
+      .select("id")
+      .eq("id", parsed.data.milestone_id)
+      .eq("project_id", actor.projectId)
+      .single();
+    if (!milestone) return NextResponse.json({ error: "Milestone not found" }, { status: 404 });
+
+    const { error: budgetError } = await supabase
+      .from("milestones")
+      .update({ budget: parsed.data.budget })
+      .eq("id", milestone.id);
+    if (budgetError) return NextResponse.json({ error: budgetError.message }, { status: 400 });
+
+    await supabase.from("milestone_tasks").delete().eq("milestone_id", milestone.id);
+    if (parsed.data.tasks.length) {
+      const { error: taskError } = await supabase.from("milestone_tasks").insert(
+        parsed.data.tasks.map((task, index) => ({
+          milestone_id: milestone.id,
+          title_en: task.title_en,
+          title_bn: task.title_bn,
+          budget: task.budget,
+          sort_order: index,
+        })),
+      );
+      if (taskError) return NextResponse.json({ error: taskError.message }, { status: 400 });
+    }
+
+    if (parsed.data.distribute_equally) {
+      const { data: members } = await supabase
+        .from("project_members")
+        .select("user_id")
+        .eq("project_id", actor.projectId)
+        .eq("is_active", true);
+      if (members?.length) {
+        const share = Math.round((parsed.data.budget / members.length) * 100) / 100;
+        await supabase.from("milestone_member_allocations").delete().eq("milestone_id", milestone.id);
+        const { error: allocationError } = await supabase
+          .from("milestone_member_allocations")
+          .insert(members.map((member) => ({
+            milestone_id: milestone.id,
+            member_id: member.user_id,
+            amount: share,
+            calculation_method: "equal_share",
+          })));
+        if (allocationError) return NextResponse.json({ error: allocationError.message }, { status: 400 });
+      }
     }
 
     return NextResponse.json({ success: true });
