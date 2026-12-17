@@ -132,7 +132,7 @@ export function AccessRequestManagement() {
             <TableBody>
               {loading ? (
                 <TableRow><TableCell colSpan={5} className="py-8 text-center">Loading...</TableCell></TableRow>
-              ) : requests.map((item) => (
+              ) : requests.filter((item) => item.status === "pending").map((item) => (
                 <TableRow key={item.id}>
                   <TableCell><p className="font-medium">{item.full_name}</p></TableCell>
                   <TableCell><p className="text-sm">{item.email}</p><p className="text-xs text-slate-500">{item.phone ?? ""}</p></TableCell>
@@ -147,7 +147,7 @@ export function AccessRequestManagement() {
                     ) : "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{item.status}</Badge>
+                    <Badge variant="secondary">Pending</Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     {item.status === "pending" && (
