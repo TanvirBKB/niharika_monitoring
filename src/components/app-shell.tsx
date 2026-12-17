@@ -3,6 +3,7 @@
 import {
   Bell,
   Building2,
+  CalendarDays,
   ChevronDown,
   FileText,
   Landmark,
@@ -141,6 +142,7 @@ export function AppShell({ role, children }: AppShellProps) {
     { icon: Landmark, label: locale === "bn" ? "আর্থিক সারসংক্ষেপ" : "Financial Summary", href: "/admin/reports" },
     { icon: Building2, label: locale === "bn" ? "মাইলফলক" : "Milestones", href: "/admin/milestones" },
     { icon: FileText, label: locale === "bn" ? "ঘোষণা" : "Announcements", href: "/admin/announcements" },
+    { icon: CalendarDays, label: locale === "bn" ? "ঘোষণা ও মিটিং" : "Announcements and Meetings", href: "/admin/communications" },
   ];
 
   const items = isAdmin ? adminItems : memberItems;
