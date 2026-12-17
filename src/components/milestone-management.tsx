@@ -12,6 +12,7 @@ import { formatNumber } from "@/lib/format";
 
 type Milestone = {
   id: string;
+  parent_milestone_id: string | null;
   title_en: string;
   title_bn: string;
   description_en: string | null;
@@ -36,12 +37,14 @@ export function MilestoneManagement() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [parentMode, setParentMode] = useState<"main" | "existing">("main");
   const [budgetMilestoneId, setBudgetMilestoneId] = useState("");
   const [budgetForm, setBudgetForm] = useState({
     budget: "",
     tasks: [{ title_en: "", title_bn: "", budget: "" }],
   });
   const [form, setForm] = useState({
+    parent_milestone_id: "",
     title_en: "",
     title_bn: "",
     description_en: "",
@@ -93,6 +96,9 @@ export function MilestoneManagement() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...form,
+        parent_milestone_id: parentMode === "existing" && form.parent_milestone_id
+          ? form.parent_milestone_id
+          : null,
         weight: Number(form.weight),
         progress_percentage: Number(form.progress_percentage),
         status: form.status,
@@ -105,6 +111,7 @@ export function MilestoneManagement() {
     }
     setMessage(bn ? "মাইলফলক তৈরি হয়েছে।" : "Milestone created.");
     setForm({
+      parent_milestone_id: "",
       title_en: "",
       title_bn: "",
       description_en: "",
@@ -207,6 +214,33 @@ export function MilestoneManagement() {
           <CardHeader><CardTitle>{bn ? "নতুন মাইলফলক" : "Create Milestone"}</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={createMilestone} className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-sm font-medium">Main / Parent Milestone</label>
+                <select
+                  className="h-8 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                  value={parentMode}
+                  onChange={(event) => setParentMode(event.target.value as "main" | "existing")}
+                >
+                  <option value="main">Create as a new main milestone</option>
+                  <option value="existing">Add sub-milestone under an existing milestone</option>
+                </select>
+              </div>
+              {parentMode === "existing" && (
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-sm font-medium">Select Main Milestone</label>
+                  <select
+                    required
+                    className="h-8 w-full rounded-lg border border-slate-200 px-2 text-sm"
+                    value={form.parent_milestone_id}
+                    onChange={(event) => setForm({ ...form, parent_milestone_id: event.target.value })}
+                  >
+                    <option value="">Select parent milestone</option>
+                    {milestones.map((milestone) => (
+                      <option key={milestone.id} value={milestone.id}>{bn ? milestone.title_bn : milestone.title_en}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className="space-y-2">
                 <label className="text-sm font-medium">English Title</label>
                 <Input required value={form.title_en} onChange={(event) => setForm({ ...form, title_en: event.target.value })} />
@@ -337,7 +371,7 @@ export function MilestoneManagement() {
       <div className="grid gap-4 lg:grid-cols-2">
         {loading ? (
           <p className="text-sm text-slate-500">Loading...</p>
-        ) : milestones.map((milestone, index) => (
+        ) : milestones.filter((milestone) => !milestone.parent_milestone_id).map((milestone, index) => (
           <Card key={milestone.id} className="border-slate-200 shadow-sm">
             <CardHeader className="flex-row items-start justify-between space-y-0">
               <div>
@@ -351,6 +385,19 @@ export function MilestoneManagement() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-slate-600">{bn ? milestone.description_bn : milestone.description_en}</p>
+              {milestones.some((sub) => sub.parent_milestone_id === milestone.id) && (
+                <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Sub-milestones</p>
+                  <div className="space-y-2">
+                    {milestones.filter((sub) => sub.parent_milestone_id === milestone.id).map((sub) => (
+                      <div key={sub.id} className="flex items-center justify-between gap-3 rounded-md bg-white p-2">
+                        <span className="text-sm font-medium">{bn ? sub.title_bn : sub.title_en}</span>
+                        <Badge variant="secondary">{formatNumber(Number(sub.progress_percentage), locale)}%</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               <p className="text-sm font-medium">Budget: ৳{Number(milestone.budget ?? 0).toLocaleString(locale)}</p>
               {milestone.tasks?.length > 0 && (
                 <div className="space-y-1">

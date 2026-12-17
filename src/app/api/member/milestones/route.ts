@@ -22,7 +22,7 @@ export async function GET() {
 
   const { data: milestones, error } = await supabase
     .from("milestones")
-    .select("id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, status")
+    .select("id, parent_milestone_id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, status")
     .eq("project_id", membership.project_id)
     .eq("is_published", true)
     .order("expected_completion_date", { ascending: true, nullsFirst: false });

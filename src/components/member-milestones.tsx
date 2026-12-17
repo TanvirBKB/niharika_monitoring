@@ -10,6 +10,7 @@ import { formatNumber } from "@/lib/format";
 
 type Milestone = {
   id: string;
+  parent_milestone_id: string | null;
   title_en: string;
   title_bn: string;
   description_en: string | null;
@@ -61,7 +62,7 @@ export function MemberMilestones() {
         <Card><CardContent className="py-10 text-center text-sm text-slate-500">{bn ? "এখনও কোনো প্রকাশিত মাইলফলক নেই।" : "No published milestones yet."}</CardContent></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {milestones.map((milestone, index) => (
+          {milestones.filter((milestone) => !milestone.parent_milestone_id).map((milestone, index) => (
             <Card key={milestone.id}>
               <CardHeader className="flex-row items-start justify-between space-y-0">
                 <div>
@@ -74,6 +75,19 @@ export function MemberMilestones() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-slate-600">{bn ? milestone.description_bn : milestone.description_en}</p>
+                {milestones.some((sub) => sub.parent_milestone_id === milestone.id) && (
+                  <div className="space-y-2 rounded-lg border border-slate-100 bg-slate-50 p-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      {bn ? "উপ-মাইলফলক" : "Sub-milestones"}
+                    </p>
+                    {milestones.filter((sub) => sub.parent_milestone_id === milestone.id).map((sub) => (
+                      <div key={sub.id} className="flex items-center justify-between rounded-md bg-white p-2">
+                        <span className="text-sm">{bn ? sub.title_bn : sub.title_en}</span>
+                        <span className="text-xs font-semibold">{formatNumber(Number(sub.progress_percentage), locale)}%</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <p className="text-xs text-slate-500">
                   {bn ? "অগ্রগতির গুরুত্ব (Weight)" : "Progress importance (Weight)"}: {formatNumber(Number(milestone.weight), locale)}
                 </p>

@@ -54,7 +54,7 @@ export async function GET() {
 
   const { data: milestones, error } = await supabase
     .from("milestones")
-    .select("id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, budget, status, is_published, created_at")
+    .select("id, parent_milestone_id, title_en, title_bn, description_en, description_bn, start_date, expected_completion_date, actual_completion_date, progress_percentage, weight, budget, status, is_published, created_at")
     .eq("project_id", actor.projectId)
     .order("expected_completion_date", { ascending: true, nullsFirst: false });
 
@@ -234,6 +234,7 @@ export async function POST(request: NextRequest) {
   }
 
   const parsed = z.object({
+    parent_milestone_id: z.string().uuid().nullable().optional(),
     title_en: z.string().trim().min(2).max(120),
     title_bn: z.string().trim().min(2).max(120),
     description_en: z.string().trim().max(2000).optional(),
@@ -254,6 +255,7 @@ export async function POST(request: NextRequest) {
     .from("milestones")
     .insert({
       project_id: actor.projectId,
+      parent_milestone_id: parsed.data.parent_milestone_id || null,
       title_en: parsed.data.title_en,
       title_bn: parsed.data.title_bn,
       description_en: parsed.data.description_en || null,
