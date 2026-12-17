@@ -22,7 +22,14 @@ export async function POST(request: NextRequest) {
   });
 
   if (error) {
-    return NextResponse.json({ error: "Could not submit the request" }, { status: 400 });
+    const missingTable =
+      error.message.toLowerCase().includes("membership_requests")
+      || error.message.toLowerCase().includes("schema cache");
+    return NextResponse.json({
+      error: missingTable
+        ? "Member request database setup is incomplete. Please apply the latest Supabase migration."
+        : "Could not submit the request",
+    }, { status: 400 });
   }
 
   return NextResponse.json({
